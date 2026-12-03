@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My Wallet</title>
+<style>
+:root{--ink:#14213d;--bg:#eef2f7;--card:#fff;--save:#1b9e77;--spend:#e4572e;--gold:#f4a300;--mute:#6b7894}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top) 0 90px}
+.top{background:var(--ink);color:#fff;padding:28px 20px 56px}
+.top small{opacity:.7}.bal{font-size:40px;font-weight:800;margin:4px 0 0}
+.wrap{padding:0 16px;margin-top:-36px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.box{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+.box small{color:var(--mute);display:block}.box b{font-size:20px}
+.s{color:var(--save)}.p{color:var(--spend)}
+h2{font-size:16px;margin:18px 4px 8px}
+.cat{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:14px}
+.bar{flex:1;height:8px;background:#e3e8f0;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold)}
+.tx{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #eef0f4}
+.tx:last-child{border:0}.ic{font-size:24px}.tx div{flex:1}.tx small{color:var(--mute)}
+.del{background:none;border:0;color:var(--mute);font-size:18px}
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));background:var(--gold);color:var(--ink);border:0;border-radius:28px;padding:16px 22px;font-size:16px;font-weight:700;box-shadow:0 4px 14px #0003}
+dialog{border:0;border-radius:18px;padding:18px;width:92%;max-width:420px;margin:auto auto 0}
+dialog::backdrop{background:#0006}
+input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #cfd6e3;border-radius:10px;font-size:16px}
+.tog{display:flex;gap:8px}.tog button{flex:1;padding:12px;border-radius:10px;border:1px solid #cfd6e3;background:#fff;font-size:15px}
+.tog .on{background:var(--ink);color:#fff}
+.save{width:100%;padding:14px;margin-top:8px;border:0;border-radius:10px;background:var(--save);color:#fff;font-size:16px;font-weight:700}
+.empty{color:var(--mute);padding:14px 0;text-align:center}
+</style></head><body>
+<div class="top"><small>Wallet balance</small><div class="bal" id="bal">₹0</div></div>
+<div class="wrap">
+ <div class="row"><div class="box"><small>Saved (income − spent)</small><b class="s" id="sav">₹0</b></div>
+ <div class="box"><small>Total spent</small><b class="p" id="spt">₹0</b></div></div>
+ <div class="row"><div class="box"><small>Spent today</small><b id="tod">₹0</b></div>
+ <div class="box"><small>This month</small><b id="mon">₹0</b></div></div>
+ <h2>Where your money goes</h2><div class="box" id="cats"></div>
+ <h2>Recent</h2><div class="box" id="list"></div>
+</div>
+<button class="fab" onclick="openD()">+ Add</button>
+<dialog id="d">
+ <div class="tog"><button id="bE" class="on" onclick="setT('e')">Expense</button><button id="bI" onclick="setT('i')">Income</button></div>
+ <input id="amt" type="number" inputmode="decimal" placeholder="Amount ₹">
+ <select id="cat"></select>
+ <input id="note" placeholder="Note (optional)">
+ <input id="dt" type="date">
+ <button class="save" onclick="add()">Save</button>
+ <button class="save" style="background:#e3e8f0;color:var(--ink)" onclick="d.close()">Cancel</button>
+</dialog>
+<script>
+const C={Food:'🍽️',Travel:'✈️',Hospital:'🏥',Fuel:'⛽',Shopping:'🛍️',Bills:'💡',Rent:'🏠',Other:'📦',Salary:'💰',Savings:'🏦'};
+const EXP=['Food','Travel','Hospital','Fuel','Shopping','Bills','Rent','Other'],INC=['Salary','Savings','Other'];
+let T=[];try{T=JSON.parse(localStorage.getItem('tx')||'[]')}catch(e){}
+let type='e';const $=i=>document.getElementById(i),d=$('d');
+const f=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const today=()=>new Date().toISOString().slice(0,10);
+function save(){try{localStorage.setItem('tx',JSON.stringify(T))}catch(e){}render()}
+function setT(t){type=t;$('bE').className=t=='e'?'on':'';$('bI').className=t=='i'?'on':'';
+ $('cat').innerHTML=(t=='e'?EXP:INC).map(c=>`<option value="${c}">${C[c]} ${c}</option>`).join('')}
+function openD(){setT('e');$('amt').value='';$('note').value='';$('dt').value=today();d.showModal()}
+function add(){const a=parseFloat($('amt').value);if(!a||a<=0){$('amt').focus();return}
+ T.unshift({id:Date.now(),type,a,cat:$('cat').value,note:$('note').value,date:$('dt').value||today()});
+ T.sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id);d.close();save()}
+function del(id){T=T.filter(t=>t.id!=id);save()}
+function render(){
+ const inc=T.filter(t=>t.type=='i').reduce((s,t)=>s+t.a,0),ex=T.filter(t=>t.type=='e'),spt=ex.reduce((s,t)=>s+t.a,0);
+ $('bal').textContent=f(inc-spt);$('sav').textContent=f(inc-spt);$('spt').textContent=f(spt);
+ $('tod').textContent=f(ex.filter(t=>t.date==today()).reduce((s,t)=>s+t.a,0));
+ $('mon').textContent=f(ex.filter(t=>t.date.slice(0,7)==today().slice(0,7)).reduce((s,t)=>s+t.a,0));
+ const by={};ex.forEach(t=>by[t.cat]=(by[t.cat]||0)+t.a);
+ const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+ $('cats').innerHTML=rows.length?rows.map(([c,v])=>`<div class="cat"><span>${C[c]}</span><span style="width:70px">${c}</span><div class="bar"><i style="width:${v/spt*100}%"></i></div><b>${f(v)}</b></div>`).join(''):'<div class="empty">No spending yet</div>';
+ $('list').innerHTML=T.length?T.slice(0,50).map(t=>`<div class="tx"><span class="ic">${C[t.cat]}</span><div>${t.cat}<br><small>${t.date}${t.note?' · '+t.note.replace(/</g,'&lt;'):''}</small></div><b class="${t.type=='i'?'s':'p'}">${t.type=='i'?'+':'−'}${f(t.a)}</b><button class="del" onclick="del(${t.id})">✕</button></div>`).join(''):'<div class="empty">Tap + Add to log your first entry</div>';
+}
+render();
+</script></body></html>
