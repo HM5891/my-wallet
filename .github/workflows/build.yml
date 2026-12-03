@@ -31,6 +31,8 @@ jobs:
           mkdir -p ~/.android
           cp keystore/debug.keystore ~/.android/debug.keystore
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          sed -i 's/#3F51B5/#000000/g; s/#303F9F/#000000/g; s/#FF4081/#D4AF37/g' android/app/src/main/res/values/colors.xml || true
+          if grep -q 'parent="Theme.SplashScreen"' android/app/src/main/res/values/styles.xml; then sed -i '/name="AppTheme.NoActionBarLaunch"/a\        <item name="windowSplashScreenBackground">#000000</item>' android/app/src/main/res/values/styles.xml; fi
       - run: npx cap sync android
       - name: Build debug APK
         run: |
