@@ -18,7 +18,14 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: npm install
+      - name: Fingerprint plugin (optional)
+        run: npm install @aparajita/capacitor-biometric-auth@8.0.2 || echo "biometric skipped"
       - run: npx cap add android
+      - name: App icon and permissions
+        run: |
+          pip install pillow
+          python3 scripts/icons.py
+          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <application#' android/app/src/main/AndroidManifest.xml
       - run: npx cap sync android
       - name: Build debug APK
         run: |
