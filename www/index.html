@@ -357,8 +357,8 @@ function afterTx(o){if(o.type=='i'){if(!o.tp)setTimeout(()=>splitCard(o),350);re
 
 Object.assign(IC,{plus:'<circle cx="12" cy="12" r="9"/><path class="a" d="M12 8v8M8 12h8"/>',bucket:'<path d="M5 8l1.5 12h11L19 8z"/><path class="a" d="M4 8h16M9 8V5h6v3"/>',star:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>'});
 [['plus','➕'],['bucket','🪣'],['star','⭐'],['wallet','👋'],['down','⬇️'],['up','⬆️'],['swap','🔄']].forEach(([k,e])=>EM[e]=k);
-const sv=(k,s)=>`<svg class="ico${s?' s':''}" viewBox="0 0 24 24">${IC[k]}</svg>`;
-function icons(){document.querySelectorAll('.ic,nav button span').forEach(e=>{if(e.firstElementChild)return;const k=EM[e.textContent.trim()];if(k)e.innerHTML=sv(k)});document.querySelectorAll('h1,h2,h3,.chip,.hr div,.pb').forEach(e=>{const n=e.firstChild;if(!n||n.nodeType!=3)return;const m=n.nodeValue.match(/^\s*(\S+)\s+([\s\S]*)$/),k=m&&EM[m[1]];if(k){const w=document.createElement('span');w.innerHTML=sv(k,1);n.nodeValue=m[2];e.insertBefore(w.firstChild,n)}})}
+const svi=(k,s)=>`<svg class="ico${s?' s':''}" viewBox="0 0 24 24">${IC[k]}</svg>`;
+function icons(){document.querySelectorAll('.ic,nav button span').forEach(e=>{if(e.firstElementChild)return;const k=EM[e.textContent.trim()];if(k)e.innerHTML=svi(k)});document.querySelectorAll('h1,h2,h3,.chip,.hr div,.pb').forEach(e=>{const n=e.firstChild;if(!n||n.nodeType!=3)return;const m=n.nodeValue.match(/^\s*(\S+)\s+([\s\S]*)$/),k=m&&EM[m[1]];if(k){const w=document.createElement('span');w.innerHTML=svi(k,1);n.nodeValue=m[2];e.insertBefore(w.firstChild,n)}})}
 const mvSp=()=>S.mv.reduce((s,m)=>s+(m.to=='sp'?m.a:0)-(m.from=='sp'?m.a:0),0);
 let BKid=0,QA='',QE=0;
 function QT(){return `<div class="qa5">${[['💰','Add money','addMoney()'],['➕','Quick add','qa()'],['🔄','Transfer','trForm()'],['🪣','Move','moveForm()'],['✂️','Split bill','splitForm()']].map(([i,t,c])=>`<div class="qt" onclick="${c}"><span class="ic">${i}</span>${t}</div>`).join('')}</div>`}
