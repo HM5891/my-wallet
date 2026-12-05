@@ -162,7 +162,7 @@ async function bioGo(reason){var nat=typeof Capacitor!='undefined'&&Capacitor.is
  if(!nat&&!old)throw {code:'nolib',message:'The fingerprint part is not inside this app build.'};
  var nm=nat?'BiometricAuthNative':'BiometricAuth',N=(Capacitor.Plugins&&Capacitor.Plugins[nm])||P2(nm);
  if(nat&&N.checkBiometry){var c=await N.checkBiometry();if(c&&c.isAvailable===false)throw {code:'unavail',message:(c.reason||'No fingerprint is set up on this phone.')+(c.code?' ('+c.code+')':'')}}
- return nat?N.internalAuthenticate({reason:reason,cancelTitle:'Cancel',androidTitle:'My Wallet',androidSubtitle:reason}):N.authenticate({reason:reason})}
+ return nat?N.internalAuthenticate({reason:reason,cancelTitle:'Cancel',androidTitle:'My Wallet'}):N.authenticate({reason:reason})}
 function bioErr(e){var c=(e&&e.code)||'';if(c=='userCancel'||c=='systemCancel'||c=='appCancel'||c=='userFallback')return;alert('Fingerprint problem: '+((e&&e.message)||c||'unknown')+'\n\nYour PIN still works.')}
 async function bioT(){if(S.bio){S.bio=false;save();return}if(!S.pin){alert('Set an app lock PIN first (More → App lock PIN). It is your backup unlock.');return}try{await bioGo('Enable fingerprint unlock');S.bio=true;save();toast('Fingerprint unlock is ON',1)}catch(e){bioErr(e)}}
 function lock(){if(!S.pin)return;const d=document.createElement('div');d.className='lk';d.innerHTML='<div style="font-size:48px">🔒</div><b>My Wallet</b><input type="password" inputmode="numeric" maxlength="4" placeholder="PIN">'+(S.bio?'<button class="pb" style="width:220px" id="bb">👆 Use fingerprint</button>':'');document.body.appendChild(d);d.querySelector('input').oninput=e=>{if(e.target.value==S.pin)d.remove()};const bb=d.querySelector('#bb'),go=async()=>{try{await bioGo('Unlock My Wallet');d.remove()}catch(e){}};if(bb){bb.onclick=go;go()}}
@@ -959,7 +959,7 @@ function tkPhotoBox(key){var cur=key?imgOf(key):'';
  +'<div id="pv">'+(cur?'<img src="'+cur+'" style="width:100%;border-radius:12px;margin-top:6px">':'')+'</div>'
  +(cur?'<button class="pb gh" onclick="delI(\''+key+'\');$(\'#pv\').innerHTML=\'\';this.remove()">'+Lx('Remove photo')+'</button>':'')}
 function tkPM(){var p=$('#tkpm');if(p)p.style.display=p.style.display=='none'?'':'none'}
-function tkSay(m){var s=$('#tkst');if(s)s.textContent=m}
+function tkSay(m){var s=$('#tkst');if(s){s.textContent=m;try{s.scrollIntoView({block:'center'})}catch(e){}}}
 function tkPick(el){var fl=el.files&&el.files[0];if(!fl)return;var pm=$('#tkpm');if(pm)pm.style.display='none';
  var u=URL.createObjectURL(fl),im=new Image();
  im.onload=function(){try{var k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);PI=c.toDataURL('image/jpeg',.55);var pv=$('#pv');if(pv)pv.innerHTML='<img src="'+PI+'" style="width:100%;border-radius:12px;margin-top:6px">'}catch(e){}
@@ -982,7 +982,7 @@ function tkApply(r,isNew){var n=0,s=$('#tkk');
  n+=tkSet('tkt',r.t);n+=tkSet('tkf',r.fr);if(two)n+=tkSet('tkto',r.to);
  n+=tkSet('tkd',r.dt,isNew);n+=tkSet('tkm',r.tm,isNew);n+=tkSet('tks',r.seat);n+=tkSet('tkp',r.pnr);n+=tkSet('tka',r.amt);if(window.csSync)csSync();return n}
 function tkRead(im,isNew){tkSay('⏳ '+Lx('Reading ticket… please wait'));
- tkOcr(tkPrep(im)).then(function(txt){if(!$('#tkf'))return;var n=tkApply(tkParse(txt),isNew);tkSay(n?'✨ '+Lx('Filled from photo — please check every box'):Lx('Could not find ticket details. Please type by hand.'))}).catch(function(){tkSay(Lx('Ticket reader is not available. Please type by hand.'))})}
+ tkOcr(tkPrep(im)).then(function(txt){if(!$('#tkf'))return;var n=tkApply(tkParse(txt),isNew);tkSay(n?'✨ '+Lx('Filled from photo — please check every box'):Lx('Could not find ticket details. Please type by hand.')+' ('+String(txt||'').replace(/\s/g,'').length+')')}).catch(function(e){var m=(e&&e.message)||String(e||'');tkSay(Lx('Ticket reader is not available. Please type by hand.')+' ['+(m=='nolib'?'files missing: ocr/tesseract.min.js':m).slice(0,90)+']')})}
 
 /* ===== v-upgrade 9: themed dropdowns with line icons (all lists in the app) ===== */
 (function(){
