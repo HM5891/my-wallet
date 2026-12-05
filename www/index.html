@@ -93,7 +93,7 @@ ${MX()}<h2>Settings</h2><div class="card"><div class="li" onclick="S.th=S.th=='d
 <div class="li" onclick="pinForm()"><span class="ic">🔒</span><div>App lock PIN<small>${S.pin?'On':'Off'}</small></div></div>
 <div class="li" onclick="exForm()"><span class="ic">📤</span><div>Export reports<small>Excel / report file</small></div></div><div class="li" onclick="bioT()"><span class="ic">👆</span><div>Fingerprint unlock<small>${S.bio?'On':'Off'}</small></div></div><div class="li" onclick="langForm()"><span class="ic">🌐</span><div>Language<small>${LN[S.lang||'en']}</small></div></div><div class="li" onclick="S.roll=!S.roll;save()"><span class="ic">♻️</span><div>Budget rollover<small>${S.roll?'On: unused budget carries to next month':'Off'}</small></div></div><div class="li" onclick="bkForm()"><span class="ic">💾</span><div>Backup / restore</div></div>
 <div class="li" onclick="if(confirm('Delete ALL data?')){S=DEF();save()}"><span class="ic">🗑️</span><div class="r">Reset everything</div></div></div>`}
-function sT(ty,c){T=ty;if($('#fpf'))$('#fpf').style.display=ty=='e'?'':'none';$('#bE').className=ty=='e'?'on':'';$('#bI').className=ty=='i'?'on':'';$('#fc').innerHTML=cats(ty).map(([n,i])=>`<option value="${esc(n)}" ${n==c?'selected':''}>${i} ${esc(n)}</option>`).join('')}
+function sT(ty,c){T=ty;if($('#fpf'))$('#fpf').style.display=ty=='e'?'':'none';$('#bE').className=ty=='e'?'on':'';$('#bI').className=ty=='i'?'on':'';$('#fc').innerHTML=cats(ty).map(([n,i])=>`<option value="${esc(n)}" ${n==c?'selected':''}>${i} ${esc(n)}</option>`).join('');tr()}
 function txForm(id){PI='';WK='';const t=S.tx.find(x=>x.id==id)||{type:'e',a:'',cat:'Food',note:'',date:lt(),acc:S.acc[0].id};
 sheet(`<h3>${id?'Edit entry':'New entry'}</h3><div class="tog"><button id="bE" onclick="sT('e')">Expense</button><button id="bI" onclick="sT('i')">Income</button></div><input id="fa" type="number" inputmode="decimal" placeholder="Amount" value="${t.a}"><select id="fc"></select><select id="fac">${S.acc.map(a=>`<option value="${a.id}" ${a.id==(t.acc||1)?'selected':''}>${a.i} ${esc(a.n)}</option>`).join('')}</select><select id="fpf"><option value="auto" ${!t.pf||t.pf=='auto'?'selected':''}>💡 Pay from: Auto (matching fund first)</option><option value="0" ${t.pf=='0'?'selected':''}>Pay from: Spend money only</option>${S.goals.map(g=>`<option value="${g.id}" ${t.pf==g.id?'selected':''}>Pay from: ${esc(g.n)} fund (${f(g.s)})</option>`).join('')}</select><select id="fp"><option value="0">👤 For: Myself / Family</option>${S.pp.map(p=>`<option value="${p.id}" ${p.id==t.pp?'selected':''}>${p.i} ${esc(p.n)}</option>`).join('')}</select><input id="fn" placeholder="Note (use #tags like #trip)" value="${esc(t.note)}"><input id="fd" type="date" value="${t.date}"><label class="pb gh" style="display:block;text-align:center">📷 ${imgOf(id)?'Change':'Add'} receipt<input type="file" accept="image/*" style="display:none" onchange="pickImg(this)"></label><div id="pv">${imgOf(id)?'<img src="'+imgOf(id)+'" style="width:100%;border-radius:12px;margin-top:6px">':''}</div><button class="pb" onclick="stx(${id||0})">Save</button>${id?`<button class="pb gh" onclick="again(${id})">Add again (today)</button>`:''}${id?`<button class="pb dg" onclick="delTx(${id})">Delete</button>`:''}`);sT(t.type,t.cat)}
 function stx(id){const a=parseFloat($('#fa').value);if(!a||a<=0){$('#fa').focus();return}if(!id&&T=='e'){var wc=$('#fc').value,wk=a+'|'+wc,av=oddCheck(wc,a,0);if(av&&WK!=wk){WK=wk;oddMsg(wc,a,av);return}}const o={id:id||Date.now(),type:T,a,cat:$('#fc').value,acc:+$('#fac').value,pp:+$('#fp').value||0,pf:$('#fpf').value,note:$('#fn').value,date:$('#fd').value||lt()};const old=S.tx.find(x=>x.id==id);if(old)fdRefund(old);S.tx=S.tx.filter(x=>x.id!=id);fdTake(o);S.tx.push(o);if(PI){setI(o.id,PI);PI=''}afterTx(o);S.tx.sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id);cl();save()}
@@ -289,6 +289,146 @@ days since last backup|दिन पहले आखिरी बैकअप �
 You have never made a backup|आपने अभी तक बैकअप नहीं लिया|તમે હજી સુધી બેકઅપ લીધો નથી
 Back up now|अभी बैकअप लें|હમણાં બેકઅપ લો
 Later|बाद में|પછી
+Press back again to exit|बाहर निकलने के लिए फिर से बैक दबाएँ|બહાર નીકળવા ફરી બેક દબાવો
+% more|% और|% વધુ
+₹ more|₹ और|₹ વધુ
+(tap to edit)|(बदलने के लिए दबाएँ)|(બદલવા દબાવો)
++ Add asset / loan|+ संपत्ति / लोन जोड़ें|+ સંપત્તિ / લોન ઉમેરો
++ Add card|+ कार्ड जोड़ें|+ કાર્ડ ઉમેરો
++ Add person|+ व्यक्ति जोड़ें|+ વ્યક્તિ ઉમેરો
++ Add udhar|+ उधार जोड़ें|+ ઉધાર ઉમેરો
++ Fund|+ फंड|+ ફંડ
++ Spend|+ खर्च|+ ખર્ચ
+Add a Hospital fund — even a small daily amount adds up.|अस्पताल फंड बनाएँ — रोज़ की छोटी रकम भी जुड़ती है।|હોસ્પિટલ ફંડ ઉમેરો — રોજની નાની રકમ પણ જમા થાય છે.
+Add expense|खर्च जोड़ें|ખર્ચ ઉમેરો
+Add spend|खर्च जोड़ें|ખર્ચ ઉમેરો
+Add the money you have in Cash and Bank. I divide it into Spend, Hospital, Travel, Emergency… and every expense is taken from the right bucket.|कैश और बैंक में जो पैसा है वह जोड़ें। मैं उसे खर्च, अस्पताल, यात्रा, इमरजेंसी… में बाँट दूँगा और हर खर्च सही बकेट से कटेगा।|કેશ અને બેંકમાં જે પૈસા છે તે ઉમેરો. હું તેને ખર્ચ, હોસ્પિટલ, મુસાફરી, ઇમરજન્સી… માં વહેંચીશ અને દરેક ખર્ચ સાચા બકેટમાંથી કપાશે.
+All|सभी|બધા
+All people|सभी लोग|બધા લોકો
+App lock|ऐप लॉक|એપ લોક
+Asset|संपत्ति|સંપત્તિ
+Assets|संपत्तियाँ|સંપત્તિઓ
+Badges|बैज|બેજ
+Birthday (optional)|जन्मदिन (वैकल्पिक)|જન્મદિવસ (વૈકલ્પિક)
+Brother|भाई|ભાઈ
+Budget left|बचा बजट|બાકી બજેટ
+Card spend|कार्ड खर्च|કાર્ડ ખર્ચ
+Cash & bank accounts|कैश और बैंक खाते|કેશ અને બેંક ખાતા
+Challenges & badges|चैलेंज और बैज|ચેલેન્જ અને બેજ
+Copy backup as text|बैकअप को टेक्स्ट में कॉपी करें|બેકઅપ ટેક્સ્ટ તરીકે કોપી કરો
+Credit card dues|क्रेडिट कार्ड बकाया|ક્રેડિટ કાર્ડ બાકી
+Credit cards|क्रेडिट कार्ड|ક્રેડિટ કાર્ડ
+Dad|पिता|પિતા
+Dark · tap to switch|डार्क · बदलने के लिए दबाएँ|ડાર્ક · બદલવા દબાવો
+Divide every new income into buckets · tap to switch|हर नई आमदनी बकेट में बाँटें · बदलने के लिए दबाएँ|દરેક નવી આવક બકેટમાં વહેંચો · બદલવા દબાવો
+Divide money now|अभी पैसे बाँटें|હમણાં પૈસા વહેંચો
+Divide money now (money you already have)|अभी पैसे बाँटें (जो पैसा आपके पास है)|હમણાં પૈસા વહેંચો (જે પૈસા તમારી પાસે છે)
+Divide what I have|जो है वह बाँटें|જે છે તે વહેંચો
+Due date (optional)|देय तारीख (वैकल्पिक)|બાકી તારીખ (વૈકલ્પિક)
+Each month, if target is hit, raise it by|हर महीने, लक्ष्य पूरा होने पर इतना बढ़ाएँ|દર મહિને, લક્ષ્ય પૂરું થાય તો આટલું વધારો
+Edit item|आइटम बदलें|આઇટમ બદલો
+Emergency fund|इमरजेंसी फंड|ઇમરજન્સી ફંડ
+Enter only the NEW money you have in each place. Leave the others empty.|हर जगह सिर्फ़ नया पैसा लिखें। बाकी खाली छोड़ें।|દરેક જગ્યાએ ફક્ત નવા પૈસા લખો. બાકીના ખાલી રાખો.
+Excel / report file|एक्सेल / रिपोर्ट फ़ाइल|એક્સેલ / રિપોર્ટ ફાઇલ
+Expenses|खर्चे|ખર્ચ
+Export|एक्सपोर्ट|એક્સપોર્ટ
+Family|परिवार|પરિવાર
+Family & gifts|परिवार और उपहार|પરિવાર અને ભેટ
+First fund|पहला फंड|પહેલું ફંડ
+Fixed bills (rent, EMI, bills) per month|हर महीने के तय बिल (किराया, EMI, बिल)|દર મહિનાના નક્કી બિલ (ભાડું, EMI, બિલ)
+Friend|दोस्त|મિત્ર
+From|से|થી
+Full form|पूरा फ़ॉर्म|પૂરું ફોર્મ
+Goals|लक्ष्य|લક્ષ્યો
+Husband|पति|પતિ
+I gave (lent)|मैंने दिया (उधार)|મેં આપ્યા (ઉધાર)
+I took (borrowed)|मैंने लिया (उधार)|મેં લીધા (ઉધાર)
+Improvement streak|सुधार की स्ट्रीक|સુધારાની સ્ટ્રીક
+Kids|बच्चे|બાળકો
+Liabilities|देनदारियाँ|જવાબદારીઓ
+Loan / liability|लोन / देनदारी|લોન / જવાબદારી
+Money plan|मनी प्लान|મની પ્લાન
+Month by month|महीने दर महीने|મહિના પ્રમાણે
+Monthly income|मासिक आमदनी|માસિક આવક
+Move money|पैसे मूव करें|પૈસા મૂવ કરો
+Move money between your accounts (for example Bank to Cash)|अपने खातों के बीच पैसे भेजें (जैसे बैंक से कैश)|તમારા ખાતા વચ્ચે પૈસા ખસેડો (જેમ કે બેંકથી કેશ)
+Myself / Family|मैं / परिवार|હું / પરિવાર
+For: Myself / Family|के लिए: मैं / परिवार|માટે: હું / પરિવાર
+Net worth|कुल संपत्ति|કુલ સંપત્તિ
+Net worth set|कुल संपत्ति सेट|કુલ સંપત્તિ સેટ
+Never save more than (% of income)|आमदनी के % से ज़्यादा कभी न बचाएँ|આવકના % થી વધુ ક્યારેય ન બચાવો
+New account|नया खाता|નવું ખાતું
+New bill / EMI|नया बिल / EMI|નવું બિલ / EMI
+New card|नया कार्ड|નવું કાર્ડ
+New category|नई श्रेणी|નવી શ્રેણી
+New fund|नया फंड|નવું ફંડ
+New person|नया व्यक्ति|નવી વ્યક્તિ
+New udhar|नया उधार|નવો ઉધાર
+Next|आगे|આગળ
+Next: divide it|आगे: बाँटें|આગળ: વહેંચો
+No-spend days this month|इस महीने बिना खर्च वाले दिन|આ મહિને ખર્ચ વગરના દિવસો
+Off · tap to switch|बंद · बदलने के लिए दबाएँ|બંધ · બદલવા દબાવો
+Only split incomes of at least|सिर्फ़ इससे ज़्यादा की आमदनी बाँटें|ઓછામાં ઓછી આટલી આવક જ વહેંચો
+Open|खुले|ખુલ્લા
+Owed|बकाया|બાકી
+Parents|माता-पिता|માતા-પિતા
+Past months|पिछले महीने|પાછલા મહિના
+Pay bill|बिल भरें|બિલ ભરો
+Pay from account|खाते से भरें|ખાતામાંથી ભરો
+Pay from: Spend money only|इससे भरें: सिर्फ़ खर्च वाला पैसा|આનાથી ભરો: ફક્ત ખર્ચના પૈસા
+Pay from: Auto (matching fund first)|इससे भरें: ऑटो (पहले मैचिंग फंड)|આનાથી ભરો: ઓટો (પહેલા મેળ ખાતું ફંડ)
+Projected saving at current pace:|मौजूदा रफ़्तार से अनुमानित बचत:|હાલની ગતિએ અંદાજિત બચત:
+Projected saving this month|इस महीने की अनुमानित बचत|આ મહિનાની અંદાજિત બચત
+Report card|रिपोर्ट कार्ड|રિપોર્ટ કાર્ડ
+Restore from file|फ़ाइल से रिस्टोर करें|ફાઇલમાંથી રિસ્ટોર કરો
+Restore from text|टेक्स्ट से रिस्टोर करें|ટેક્સ્ટમાંથી રિસ્ટોર કરો
+Save favorite|पसंदीदा सेव करें|મનપસંદ સેવ કરો
+Save plan|प्लान सेव करें|પ્લાન સેવ કરો
+Saved this year|इस साल की बचत|આ વર્ષની બચત
+Saving target this month|इस महीने का बचत लक्ष्य|આ મહિનાનું બચત લક્ષ્ય
+Savings & goals|बचत और लक्ष्य|બચત અને લક્ષ્યો
+Set PIN|पिन सेट करें|પિન સેટ કરો
+Settled|चुकता|પતાવેલ
+Share backup file (WhatsApp / Drive)|बैकअप फ़ाइल शेयर करें (WhatsApp / Drive)|બેકઅપ ફાઇલ શેર કરો (WhatsApp / Drive)
+Sister|बहन|બહેન
+Spend this month|इस महीने का खर्च|આ મહિનાનો ખર્ચ
+Split a bill|बिल बाँटें|બિલ વહેંચો
+Split equally|बराबर बाँटें|સરખા વહેંચો
+Starting save % of income|आमदनी का शुरुआती बचत %|આવકનો શરૂઆતનો બચત %
+Streak 🔥|स्ट्रीक 🔥|સ્ટ્રીક 🔥
+This month's target|इस महीने का लक्ष्य|આ મહિનાનું લક્ષ્ય
+To pay|देना है|ચૂકવવાના
+To receive|लेना है|લેવાના
+Top categories|टॉप श्रेणियाँ|ટોચની શ્રેણીઓ
+Total card dues|कुल कार्ड बकाया|કુલ કાર્ડ બાકી
+Transfer money|पैसे ट्रांसफर करें|પૈસા ટ્રાન્સફર કરો
+Trend|ट्रेंड|ટ્રેન્ડ
+Udhar overdue|उधार की तारीख निकल गई|ઉધાર મુદત વીતી ગઈ
+Udhar settled|उधार चुकता|ઉધાર પતાવ્યો
+Udhar to pay|देने वाला उधार|ચૂકવવાનો ઉધાર
+Udhar to receive|लेने वाला उधार|લેવાનો ઉધાર
+Udhar tracker|उधार ट्रैकर|ઉધાર ટ્રેકર
+Updates every month you open this page|इस पेज को खोलने पर हर महीने अपडेट होता है|આ પેજ ખોલવાથી દર મહિને અપડેટ થાય છે
+Who the money goes to|पैसा किसके लिए है|પૈસા કોના માટે છે
+Wife|पत्नी|પત્ની
+Your buckets|आपके बकेट|તમારા બકેટ
+Your first report card appears at the end of this month|आपका पहला रिपोर्ट कार्ड इस महीने के अंत में आएगा|તમારું પહેલું રિપોર્ટ કાર્ડ આ મહિનાના અંતે આવશે
+Your income splits appear here|आपकी आमदनी के बँटवारे यहाँ दिखेंगे|તમારી આવકના ભાગ અહીં દેખાશે
+Your share is logged as spending. Each friend's share is added to Udhar as money to receive.|आपका हिस्सा खर्च में दर्ज होगा। हर दोस्त का हिस्सा उधार में 'लेना है' के रूप में जुड़ेगा।|તમારો હિસ્સો ખર્ચમાં નોંધાશે. દરેક મિત્રનો હિસ્સો ઉધારમાં 'લેવાના' તરીકે ઉમેરાશે.
+left today|आज बचे|આજે બાકી
+Pause step-up|स्टेप-अप रोकें|સ્ટેપ-અપ રોકો
+Plan|प्लान|પ્લાન
+Add receipt|रसीद जोड़ें|રસીદ ઉમેરો
+Coming up|आने वाले|આવનારા
+Birthdays soon|जल्द जन्मदिन|જલ્દી જન્મદિવસ
+On track|सही रास्ते पर|બરાબર ચાલે છે
+Split your money into buckets|अपने पैसे को बकेट में बाँटें|તમારા પૈસા બકેટમાં વહેંચો
+Report (open it, then Print → Save as PDF)|रिपोर्ट (खोलें, फिर Print → Save as PDF)|રિપોર્ટ (ખોલો, પછી Print → Save as PDF)
+Excel file · all data|एक्सेल फ़ाइल · सारा डेटा|એક્સેલ ફાઇલ · બધો ડેટા
+EMI/Loan|EMI/लोन|EMI/લોન
+Rental|किराये की आय|ભાડાની આવક
+Interest|ब्याज|વ્યાજ
+Gift|उपहार|ભેટ
 Customize Home|होम कस्टमाइज़ करें|હોમ કસ્ટમાઇઝ કરો
 Show or hide cards|कार्ड दिखाएँ या छुपाएँ|કાર્ડ બતાવો અથવા છુપાવો
 Choose what to show on Home. Alerts and reminders always show.|चुनें होम पर क्या दिखे। अलर्ट और रिमाइंडर हमेशा दिखेंगे।|હોમ પર શું બતાવવું તે પસંદ કરો. એલર્ટ અને રિમાઇન્ડર હંમેશા દેખાશે.
@@ -311,7 +451,43 @@ Got it|ठीक है|સમજાયું
 Add again (today)|आज फिर जोड़ें|આજે ફરી ઉમેરો
 is much more than your usual|तुम्हारे सामान्य खर्च से बहुत ज़्यादा है|તમારા સામાન્ય ખર્ચ કરતાં ઘણું વધારે છે
 Tap Save again if correct|सही है तो फिर से Save दबाएँ|બરાબર હોય તો ફરી Save દબાવો`.split('\n').map(l=>{const a=l.split('|');return[a[0],a]}));
-function tr(){const l=S.lang;if(!l||l=='en')return;const i=l=='hi'?1:2,w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),a=[];let n;while(n=w.nextNode())a.push(n);a.forEach(n=>{const t=n.nodeValue.trim(),r=LT[t];if(r&&r[i])n.nodeValue=n.nodeValue.replace(t,r[i])})}
+const DY=[
+[/^Day of month \((\d+)-(\d+)\)$/,'महीने का दिन ($1-$2)','મહિનાનો દિવસ ($1-$2)'],
+[/^Bill due day \((\d+)-(\d+)\)$/,'बिल की देय तारीख ($1-$2)','બિલની બાકી તારીખ ($1-$2)'],
+[/^Bill due in (\d+) days \(day (\d+)\)$/,'बिल $1 दिन में देय (तारीख $2)','બિલ $1 દિવસમાં બાકી (તારીખ $2)'],
+[/^Monthly on day (\d+) · auto-added · reminder (\d+) day before$/,'हर महीने $1 तारीख · अपने आप जुड़ेगा · $2 दिन पहले रिमाइंडर','દર મહિને $1 તારીખ · આપમેળે ઉમેરાશે · $2 દિવસ પહેલાં રિમાઇન્ડર'],
+[/^Income ₹([\d,.]+) · Fixed bills ₹([\d,.]+) · Save (\d+)% \(₹([\d,.]+)\/month\)$/,'आमदनी ₹$1 · तय बिल ₹$2 · बचत $3% (₹$4/महीना)','આવક ₹$1 · નક્કી બિલ ₹$2 · બચત $3% (₹$4/મહિનો)'],
+[/^Free to spend: ₹([\d,.]+) \(₹([\d,.]+)\/day\)\. Rent, Bills & EMI count as fixed\.$/,'खर्च के लिए खाली: ₹$1 (₹$2/दिन)। किराया, बिल और EMI तय खर्च माने जाते हैं।','ખર્ચ માટે ખાલી: ₹$1 (₹$2/દિવસ). ભાડું, બિલ અને EMI નક્કી ખર્ચ ગણાય છે.'],
+[/^Your total balance is ₹([\d,.]+)\. Enter how much to divide into Spend and your funds\.$/,'आपका कुल बैलेंस ₹$1 है। खर्च और फंड में कितना बाँटना है लिखें।','તમારું કુલ બેલેન્સ ₹$1 છે. ખર્ચ અને ફંડમાં કેટલું વહેંચવું તે લખો.'],
+[/^Pay from: (.+) \(₹([\d,.]+)\)$/,'इससे भरें: $1 (₹$2)','આનાથી ભરો: $1 (₹$2)'],
+[/^Hit it and next month becomes about ₹([\d,.]+) \(cap (\d+)% of income\)$/,'पूरा करें तो अगले महीने का लक्ष्य लगभग ₹$1 होगा (आमदनी का अधिकतम $2%)','પૂરું કરો તો આવતા મહિનાનું લક્ષ્ય આશરે ₹$1 થશે (આવકના વધુમાં વધુ $2%)'],
+[/^Month starts on day \((.+)\)$/,'महीना इस तारीख से शुरू ($1)','મહિનો આ તારીખથી શરૂ ($1)'],
+[/^Due in (\d+) day\(s\)$/,'$1 दिन में देय','$1 દિવસમાં બાકી'],
+[/^In (\d+) day\(s\)$/,'$1 दिन में','$1 દિવસમાં'],
+[/^₹([\d,.]+) left today$/,'आज ₹$1 बचे','આજે ₹$1 બાકી'],
+[/^₹([\d,.]+) left$/,'₹$1 बचे','₹$1 બાકી'],
+[/^₹([\d,.]+) spent · tap to set limit$/,'₹$1 खर्च · लिमिट सेट करने के लिए दबाएँ','₹$1 ખર્ચ · લિમિટ સેટ કરવા દબાવો'],
+[/^On track · today's limit ₹([\d,.]+)$/,'सही रास्ते पर · आज की सीमा ₹$1','બરાબર ચાલે છે · આજની મર્યાદા ₹$1'],
+[/^Limit ₹([\d,.]+) · spent ₹([\d,.]+) · (\d+) days left$/,'सीमा ₹$1 · खर्च ₹$2 · $3 दिन बाकी','મર્યાદા ₹$1 · ખર્ચ ₹$2 · $3 દિવસ બાકી'],
+[/^(\d+) days$/,'$1 दिन','$1 દિવસ'],
+[/^(\d+)-day streak$/,'$1 दिन की स्ट्रीक','$1 દિવસની સ્ટ્રીક'],
+[/^(\d+)-day streak under your daily budget\. Keep going!$/,'$1 दिन से रोज़ के बजट के अंदर। ऐसे ही चलते रहें!','$1 દિવસથી રોજના બજેટની અંદર. આમ જ ચાલુ રાખો!'],
+[/^Saved today ₹([\d,.]+) of ₹([\d,.]+)$/,'आज ₹$1 बचाए (₹$2 में से)','આજે ₹$1 બચાવ્યા (₹$2 માંથી)'],
+[/^Save ₹([\d,.]+)$/,'₹$1 बचाएँ','₹$1 બચાવો'],
+[/^Income ₹([\d,.]+) · Spent ₹([\d,.]+)$/,'आमदनी ₹$1 · खर्च ₹$2','આવક ₹$1 · ખર્ચ ₹$2'],
+[/^(\d+) entries$/,'$1 एंट्री','$1 એન્ટ્રી'],
+[/^Now (-?₹[\d,.]+)$/,'अभी $1','હાલ $1'],
+[/^target ₹([\d,.]+)$/,'लक्ष्य ₹$1','લક્ષ્ય ₹$1'],
+[/^(\d+)% of ₹([\d,.]+) used$/,'₹$2 में से $1% इस्तेमाल','₹$2 માંથી $1% વપરાયું'],
+[/^You're on track to save ₹([\d,.]+) this month\.$/,'आप इस महीने ₹$1 बचाने की राह पर हैं।','તમે આ મહિને ₹$1 બચાવવાની રાહ પર છો.'],
+[/^(\d+)% · whatever is left$/,'$1% · जो बचे','$1% · જે બચે'],
+[/^₹([\d,.]+) of ₹([\d,.]+) · (\d+) days to go$/,'₹$2 में से ₹$1 · $3 दिन बाकी','₹$2 માંથી ₹$1 · $3 દિવસ બાકી'],
+[/^₹([\d,.]+) of ₹([\d,.]+) · ₹([\d,.]+)\/day$/,'₹$2 में से ₹$1 · ₹$3/दिन','₹$2 માંથી ₹$1 · ₹$3/દિવસ'],
+[/^Excel file · (.+)$/,'एक्सेल फ़ाइल · $1','એક્સેલ ફાઇલ · $1'],
+[/^Good pace — ₹([\d,.]+) still free today\. Move some to a fund\.$/,'अच्छी रफ़्तार — आज ₹$1 अभी खाली हैं। कुछ फंड में डालें।','સારી ગતિ — આજે ₹$1 હજી ખાલી છે. થોડા ફંડમાં નાખો.'],
+[/^Highest spending month: (.+?) \(₹([\d,.]+)\)$/,'सबसे ज़्यादा खर्च वाला महीना: $1 (₹$2)','સૌથી વધુ ખર્ચવાળો મહિનો: $1 (₹$2)']
+];
+function tr(){const l=S.lang;if(!l||l=='en')return;const i=l=='hi'?1:2;document.querySelectorAll('[placeholder]').forEach(e=>{const p=e.getAttribute('placeholder'),r=LT[p];if(r&&r[i])e.setAttribute('placeholder',r[i])});const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),a=[];let n;while(n=w.nextNode())a.push(n);a.forEach(n=>{let t=n.nodeValue.trim(),r=LT[t];if(!r){const m=t.match(/^([^\sA-Za-z0-9₹(]+)\s+([\s\S]+)$/);if(m&&(LT[m[2]]||DY.some(d=>d[0].test(m[2])))){t=m[2];r=LT[t]}}if(r&&r[i]){n.nodeValue=n.nodeValue.replace(t,r[i]);return}for(const d of DY){if(d[0].test(t)){n.nodeValue=n.nodeValue.replace(t,t.replace(d[0],d[i]));return}}})}
 function R(){R0();tr();icons()}
 
 let PID=0;
@@ -473,6 +649,17 @@ function hvSheet(){var L=[['qi','Type-to-add box'],['rc','Recent entries'],['ms'
  sheet('<h3>🏠 '+Lx('Customize Home')+'</h3><small>'+Lx('Choose what to show on Home. Alerts and reminders always show.')+'</small>'+L.map(function(r){var on=hv(r[0]);return '<div class="li" onclick="hvTog(\''+r[0]+'\')"><div>'+Lx(r[1])+'</div><b class="'+(on?'g':'')+'">'+Lx(on?'On':'Off')+'</b></div>'}).join(''))}
 function hvTog(k){S.hh=S.hh||{};S.hh[k]=hv(k)?1:0;save();hvSheet()}
 /* ===== end upgrade 5 ===== */
+/* ===== v-upgrade 6: Android back button ===== */
+var BKX=0;
+function bkArm(){try{history.pushState({a:1},'')}catch(e){}}
+function bkInit(){try{history.replaceState({b:1},'');bkArm();window.addEventListener('popstate',function(){
+ if(document.querySelector('.lk')){bkArm();return}
+ var sh=document.getElementById('sh');
+ if(sh&&sh.style.display=='flex'){cl();bkArm();return}
+ if(tab!='home'){tab='home';R();bkArm();return}
+ if(BKX){return}
+ BKX=1;toast(Lx('Press back again to exit'));setTimeout(function(){BKX=0;bkArm()},2000)})}catch(e){}}
+/* ===== end upgrade 6 ===== */
 const svi=(k,s)=>`<svg class="ico${s?' s':''}" viewBox="0 0 24 24">${IC[k]}</svg>`;
 function icons(){document.querySelectorAll('.ic,nav button span').forEach(e=>{if(e.firstElementChild)return;const k=EM[e.textContent.trim()];if(k)e.innerHTML=svi(k)});document.querySelectorAll('h1,h2,h3,.chip,.hr div,.pb').forEach(e=>{const n=e.firstChild;if(!n||n.nodeType!=3)return;const m=n.nodeValue.match(/^\s*(\S+)\s+([\s\S]*)$/),k=m&&EM[m[1]];if(k){const w=document.createElement('span');w.innerHTML=svi(k,1);n.nodeValue=m[2];e.insertBefore(w.firstChild,n)}})}
 const mvSp=()=>S.mv.reduce((s,m)=>s+(m.to=='sp'?m.a:0)-(m.from=='sp'?m.a:0),0);
@@ -498,5 +685,5 @@ function qadd(o){fdTake(o);S.tx.push(o);S.tx.sort((x,y)=>y.date.localeCompare(x.
 function qsave(){const a=+QA;if(!(a>0))return;qadd({id:Date.now(),type:'e',a,cat:qc(),acc:+$('#qk').value,note:$('#qn2').value,date:lt(),pp:0,pf:'auto'})}
 function qfav(id){const x=S.fav.find(y=>y.id==id);qadd({id:Date.now(),type:'e',a:x.a,cat:x.c,acc:x.acc,note:x.n,date:lt(),pp:0,pf:'auto'})}
 function qfs(){const a=+QA;if(!(a>0))return;const c=qc();S.fav.push({id:Date.now(),n:$('#qn2').value.trim()||c,a,c,acc:+$('#qk').value});save();qa();toast('Favorite saved',1)}
-runRec();stepUp();R();lock();remind();
+runRec();stepUp();R();lock();remind();bkInit();
 </script></body></html>
