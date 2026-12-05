@@ -896,7 +896,7 @@ function tkPlace(s){s=String(s||'');var cut=s.search(/\s{2,}|\s(?:Date|Dep|Arr|T
  var ap=s.match(/\(\s*([A-Z]{3})\s*\)/);s=tkClean(s.replace(/\(\s*[A-Z]{3}\s*\)/g,''));if(!s&&ap)s=ap[1];
  if(/^[A-Z]{3}$/.test(s)&&TKAP[s])s=TKAP[s]+' ('+s+')';
  if(s.length<2||s.length>40||/\d{3,}/.test(s))return '';return s}
-function tkParse(raw,today){today=today||lt();var t=String(raw||'').replace(/\r/g,'').replace(/[ \t]+/g,function(x){return x.length>=2?'  ':' '}),low=t.toLowerCase(),R={k:'',t:'',fr:'',to:'',dt:'',tm:'',seat:'',pnr:'',amt:''},m,i;
+function tkParse0(raw,today){today=today||lt();var t=String(raw||'').replace(/\r/g,'').replace(/[ \t]+/g,function(x){return x.length>=2?'  ':' '}),low=t.toLowerCase(),R={k:'',t:'',fr:'',to:'',dt:'',tm:'',seat:'',pnr:'',amt:''},m,i;
  // kind
  var sc={flight:0,bus:0,train:0,movie:0,event:0};
  if(/boarding pass|airline|airways|indigo|spicejet|vistara|akasa|air india|\bflight\b|\bgate\b|\bterminal\b|\b6E[\s-]?\d{2,4}\b/i.test(t))sc.flight+=3;
@@ -986,7 +986,7 @@ function tkOcr(c,say){say=say||function(){};var u=function(p){return new URL(p,l
   tkLoadLib().then(function(){return tkLang()}).then(function(lp){lp=lp+'#';return Tesseract.createWorker('eng',1,{workerPath:u('ocr/worker.min.js'),corePath:u(tkSimd()?'ocr/core-simd.js':'ocr/core.js'),langPath:lp,gzip:true,cacheMethod:'none',workerBlobURL:blob,
    logger:function(m){stage=(m&&m.status)||stage;last=Date.now();say(stage+(m&&m.progress>0&&m.progress<1?' '+Math.round(m.progress*100)+'%':''))},
    errorHandler:function(e){fin(no,new Error('worker: '+String((e&&e.message)||e).slice(0,70)))}})}).then(function(x){w=x;if(done){try{w.terminate()}catch(e){}return}
-   return w.setParameters({preserve_interword_spaces:'1',user_defined_dpi:'300'}).then(function(){return w.recognize(c)}).then(function(r){fin(ok,r.data.text)})}).catch(function(e){fin(no,e)})})}
+   return w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1',user_defined_dpi:'300'}).then(function(){return w.recognize(c)}).then(function(r){fin(ok,r.data.text)})}).catch(function(e){fin(no,e)})})}
  return once(true).catch(function(e){var m=(e&&e.message)||'';if(m=='nolib'||m.indexOf('timeout')==0)throw e;say('retry');return once(false)})}
 function tkSet(id,v,force){var e=$('#'+id);if(!e||v===''||v==null)return 0;if(!force&&e.value)return 0;e.value=v;return 1}
 function tkApply(r,isNew){var n=0,s=$('#tkk');
@@ -1025,6 +1025,94 @@ function tkRead(im,isNew){tkSay('⏳ '+Lx('Reading ticket… please wait'));
  var q=0;new MutationObserver(function(){if(q)return;q=1;requestAnimationFrame(function(){q=0;enh();csSync()})}).observe(document.body,{childList:true,subtree:true});
  setInterval(function(){csSync()},500);enh()})();
 
+/* ---------- Ticket reader v2 (v-reader 2) ---------- */
+(function(){var x={ATQ:'Amritsar',IXB:'Bagdogra',BHO:'Bhopal',CJB:'Coimbatore',DED:'Dehradun',GWL:'Gwalior',IXM:'Madurai',IXE:'Mangaluru',IXR:'Ranchi',IXU:'Aurangabad',JDH:'Jodhpur',UDR:'Udaipur',SXR:'Srinagar',IXJ:'Jammu',IXL:'Leh',VTZ:'Visakhapatnam',VGA:'Vijayawada',TRZ:'Tiruchirappalli',TIR:'Tirupati',RPR:'Raipur',IXZ:'Port Blair',DIB:'Dibrugarh',AGR:'Agra',DIU:'Diu',IMF:'Imphal',AJL:'Aizawl',KNU:'Kanpur',HBX:'Hubli',DXB:'Dubai',AUH:'Abu Dhabi',DOH:'Doha',SIN:'Singapore',BKK:'Bangkok',KUL:'Kuala Lumpur',LHR:'London',JFK:'New York',EWR:'Newark',SFO:'San Francisco',LAX:'Los Angeles',ORD:'Chicago',YYZ:'Toronto',SYD:'Sydney',HKG:'Hong Kong',CMB:'Colombo',KTM:'Kathmandu',MCT:'Muscat',SHJ:'Sharjah',JED:'Jeddah',RUH:'Riyadh',DAC:'Dhaka',FRA:'Frankfurt',CDG:'Paris',NRT:'Tokyo'};for(var k in x)if(!TKAP[k])TKAP[k]=x[k]})();
+var TKSTOP=/^(base|reservation|superfast|gst|fare|total|charges?|seat|seats|age|gender|sex|status|cnf|rac|wl|gnwl|male|female|adult|child|senior|berth|coach|class|ticket|pnr|quota|booking|flight|date|boarding|from|to|gate|zone|seq|sequence|ffn|passengers?|name|helpline|www|tax|fee|amount|payment|mobile|phone|email|id|type|dob|insurance|catering|concession|via|train|departure|arrival)$/i;
+function tkTC(s){return String(s||'').toLowerCase().replace(/(^|[\s'.\-(])([a-z])/g,function(m,a,b){return a+b.toUpperCase()})}
+function tkNm(s){s=String(s||'').replace(/^[^A-Za-z]+/,'');var sl=s.match(/^([A-Za-z]{2,})\/([A-Za-z]{2,})/);if(sl)return tkTC(sl[2]+' '+sl[1]);s=s.replace(/^(mr|mrs|ms|mstr|miss|shri|smt|dr)\.?\s+/i,'');var c=s.search(/[\d:|(,;%₹]|\s{3,}/);if(c>=0)s=s.slice(0,c);var w=s.split(/\s+/).filter(Boolean),o=[],i,a;
+ for(i=0;i<w.length&&o.length<4;i++){a=w[i].replace(/[^A-Za-z'.\-]/g,'');if(!a)break;if(TKSTOP.test(a))break;if(a.length<2&&!(o.length&&/^[A-Za-z]\.?$/.test(a)))break;o.push(a)}
+ var n=o.join(' ');if(n.replace(/[^A-Za-z]/g,'').length<3)return'';return tkTC(n)}
+function tkNames(t){var L=t.split('\n'),out=[],i,j,m,l;
+ function add(n){n=tkNm(n);if(!n)return 0;if(out.indexOf(n)<0&&out.length<8)out.push(n);return 1}
+ for(i=0;i<L.length;i++){l=L[i];if(!/passenger|travell?er/i.test(l)||l.length>130)continue;
+  var found=0,after=l.match(/(?:passengers?|travell?ers?)(?:\s*(?:name|details|info|information)s?)?\s*[:\-]\s*([A-Za-z][^\n]*)/i);
+  if(after&&add(after[1]))found=1;
+  var gap=0;for(j=i+1;j<Math.min(L.length,i+12);j++){m=L[j].match(/(?:^|\s)(\d{1,2})\s*[.)]\s+([A-Za-z][^\n]*)/);if(m&&add(m[2])){found=2;gap=0}else if(found==2){gap++;if(gap>2)break}}
+  if(!found){var nx=L[i+1]||'';m=nx.match(/^[^A-Za-z]*([A-Za-z][A-Za-z'.\-]*(?:\s+[A-Za-z][A-Za-z'.\-]*){0,3})/);if(m&&m[1].split(/\s+/).length>=1&&!TKSTOP.test(m[1].split(/\s+/)[0]))add(m[1]);
+   for(j=i+1;j<Math.min(L.length,i+7);j++){m=L[j].match(/^[^A-Za-z]*([A-Za-z][A-Za-z .']{2,30}?)\s*[\(,|]\s*(?:M|F|Male|Female|\d{1,3})\b/);if(m)add(m[1])}}
+ }
+ if(!out.length){for(i=0;i<L.length;i++){m=L[i].match(/(?:^|\s)(?:name|pax|guest)\s*[:\-]\s*([A-Za-z][^\n]*)/i);if(m)add(m[1]);
+  m=L[i].match(/\b([A-Z]{2,20})\/([A-Z]{2,20})\s*(?:MR|MRS|MS|MSTR|MISS)?\b/);if(m&&!TKAP[m[1]]&&!TKAP[m[2]])add(m[2]+' '+m[1])}}
+ return out.join(', ')}
+function tkRowPairs(lines){var out=[],re=/(pnr|train\s*no|train\s*name|booking|date of journey|departure|arrival|class|coach|seat|gate|zone|boarding|flight|terminal|quota)/gi,i,j,n;
+ for(i=0;i<lines.length-1;i++){n=(lines[i].match(re)||[]).length;if(n>=3){j=i+1;while(j<lines.length&&lines[j].replace(/[^A-Za-z0-9]/g,'').length<2)j++;if(j<lines.length)out.push({h:lines[i],v:lines[j],v2:lines[j+1]||''})}}return out}
+function tkStn(t){var lines=t.split('\n'),i,m,re=/([A-Za-z][A-Za-z .&']{2,38}?)\s*\(\s*([A-Z]{2,5})\s*\)\s*[^A-Za-z0-9(]{0,8}\s*([A-Za-z][A-Za-z .&']{2,38}?)\s*\(\s*([A-Z]{2,5})\s*\)/;
+ for(i=0;i<lines.length;i++){m=lines[i].match(re);if(m&&!/\b(please|valid|helpline)\b/i.test(lines[i])){var a=m[1].trim(),b=m[3].trim();a=a.replace(/^.*\b(?:from|origin)\b\s*/i,'');b=b.replace(/^.*\b(?:to|destination)\b\s*/i,'');return [tkTC(a)+' ('+m[2]+')',tkTC(b)+' ('+m[4]+')']}}return null}
+function tkParse(raw,today){var R=tkParse0(raw,today),t=String(raw||'').replace(/\r/g,''),lines=t.split('\n').map(function(l){return l.trim()}).filter(Boolean),P=tkRowPairs(lines),m,i,k=R.k,tt;
+ R.ps=tkNames(t);R.cls=R.cls||'';R.ar='';R.note='';
+ if(k=='flight'){var fev=/\b(indigo|spicejet|vistara|akasa|air india|airways|airlines|boarding pass|e-?ticket itinerary)\b|\b(6E|AI|UK|SG|QP|IX|I5|9I)[\s-]?\d{2,4}\b/i.test(t)||((t.match(/\b[A-Z]{3}\b/g)||[]).filter(function(c){return TKAP[c]}).length>=2);
+  if(!fev&&/(concert|stadium|festival|\bevent\b|\blive\b|\btour\b|arena|\bshow\b|admit|entry)/i.test(t)){k=R.k='event';var vn='';for(i=0;i<lines.length;i++){if(/(stadium|arena|hall|ground|club|theatre|theater|auditorium|park|centre|center|garden)/i.test(lines[i])&&lines[i].length<=70){vn=tkClean(lines[i]);break}}R.fr=vn;
+   var ep=[];['Gate','Block','Row','Section','Stand','Entry','Seat'].forEach(function(w){var q=t.match(new RegExp('\\b'+w+'\\s*(?:No\\.?)?\\s*[:\\-]?\\s*([A-Z]?\\d{1,3}[A-Z]?|[A-Z])\\b','i'));if(q)ep.push(w+' '+q[1].toUpperCase())});R.seat=ep.join(' · ')}}
+ // ---- TRAIN ----
+ if(k=='train'){var st=tkStn(t);if(st){R.fr=st[0];R.to=st[1]}
+  var seatP=[];
+  P.forEach(function(p){var h=p.h.toLowerCase(),v=p.v;
+   if(/pnr/.test(h)&&/train/.test(h)){m=v.match(/\b(\d{10})\b/);if(m)R.pnr=m[1];m=v.match(/\b(\d{5})\b\s*[|\-\/]?\s*([A-Za-z][A-Za-z .]*?)(?=\s*(?:\d{1,2}[-\/ ][A-Za-z0-9]|\||$))/);if(m)R.t=m[1]+' '+tkTC(tkClean(m[2])).trim();
+    var bd=tkDates(v,R.dt||lt()),bt=tkTimes(v);if(bd.length&&bt.length)R.note='Booked '+bd[0].v.split('-').reverse().join('-')+' '+bt[0].v}
+   if(/journey|departure/.test(h)&&/coach|class|seat/.test(h)){tt=tkTimes(v);var jd=tkDates(v,R.dt||lt());if(jd.length)R.dt=jd[0].v;if(tt.length){R.tm=tt[0].v;if(tt[1])R.ar=tt[1].v+(/next\s*day/i.test(v+' '+p.v2)?' (next day)':'')}
+    m=v.match(/\b(SL|1A|2A|3A|3E|CC|EC|2S|FC|EA|GN|EV|VS|VC)\b/);if(m)R.cls=m[1];
+    var cs=v.match(/\b([A-Z]{1,2}\d{1,2})\b/g)||[],co=cs.length?cs[0]:'';if(co){seatP.push('Coach '+co);var ix=v.indexOf(co)+co.length;m=v.slice(ix).match(/(\d{1,3}(?:\s*[,\/]\s*\d{1,3}){0,5})/);if(m)seatP.push('Seat '+m[1].replace(/\s*[,\/]\s*/g,', '))}}});
+  if(seatP.length)R.seat=seatP.join(' · ');
+  else{var c1=t.match(/Coach\s*(?:No\.?)?\s*[:\-]?\s*([A-Z]{1,2}\d{1,2})\b/),s1=t.match(/(?:Seat|Berth)\s*(?:No\.?)?\s*[:\-]?\s*(\d{1,3}(?:\s*[,\/]\s*\d{1,3}){0,5})/i),pp=[];if(c1)pp.push('Coach '+c1[1]);if(s1)pp.push('Seat '+s1[1]);R.seat=pp.join(' · ')}
+  if(!R.cls){m=t.match(/\bClass\s*[:\-]?\s*(SL|1A|2A|3A|3E|CC|EC|2S|FC|Sleeper|AC\s*3\s*Tier|AC\s*2\s*Tier|Chair\s*Car)/i);if(m)R.cls=m[1].toUpperCase()}
+  if(!R.pnr){m=t.match(/\b(\d{10})\b/);if(m)R.pnr=m[1]}
+  if(!R.t||!/^\d{5}/.test(R.t)){m=t.match(/\b(\d{5})\b[^A-Za-z0-9\n]{0,6}([A-Za-z][A-Za-z .]{2,28}?)\s*(?=[^A-Za-z .]|$)/m);if(m)R.t=m[1]+' '+tkTC(tkClean(m[2])).trim();else{m=t.match(/Train\s*(?:No\.?|Number)?\s*[:\-]?\s*(\d{5})/i);if(m)R.t='Train '+m[1];else if(TKSTOP.test(R.t||''))R.t=''}}}
+ // ---- FLIGHT ----
+ if(k=='flight'){var cs2=[],ms,rg=/\b([A-Z]{3})\b/g;while(ms=rg.exec(t)){if(TKAP[ms[1]]&&cs2.indexOf(ms[1])<0)cs2.push(ms[1])}
+  if(cs2.length<2){var bad=/^(THE|AND|GST|PNR|SEQ|FOR|NOT|ALL|YOU|ARE|VAT|TAX|FEE|INR|USD|MRS|MRP|ETA|ETD|SMS|APP|WEB|WWW)$/;for(i=0;i<lines.length;i++){m=lines[i].match(/\b([A-Z]{3})\s*(?:→|->|—>|–>|~+>?|=+>|>+|➔|➝|✈|\bto\b|[-—–]+)\s*([A-Z]{3})\b/);if(m&&!bad.test(m[1])&&!bad.test(m[2])&&m[1]!=m[2]){R.fr=TKAP[m[1]]?tkPlace(m[1]):m[1];R.to=TKAP[m[2]]?tkPlace(m[2]):m[2];break}}}
+  P.forEach(function(p){var h=p.h.toLowerCase(),v=p.v;if(/gate/.test(h)&&/seat/.test(h)){var tk=v.split(/\s+/),si=-1,j;for(j=0;j<tk.length;j++)if(/^\d{1,2}[A-F]$/.test(tk[j])){si=j;break}
+    if(si>=0){var bef=tk.slice(0,si).filter(function(z){return /^[A-Z]?\d{1,2}[A-Z]?$/.test(z)}),g=bef.filter(function(z){return /^[A-Z]\d{1,2}$/.test(z)})[0]||bef[0];var pp=['Seat '+tk[si]];if(g)pp.push('Gate '+g);R.seat=pp.join(' · ');
+     var rest=tk.slice(si+1).join(' ');if(/^econ/i.test(rest))R.cls='Economy';else if(/^bus/i.test(rest))R.cls='Business';else if(/^prem/i.test(rest))R.cls='Premium Economy';else if(/^first/i.test(rest))R.cls='First'}}});
+  if(!R.cls){m=t.match(/\b(?:Class|Cabin|Fare\s*Type)\s*[:\-]?\s*(Economy|Business|Premium Economy|First|Saver|Flexi|Eco)/i);if(m)R.cls=tkTC(m[1])}
+  var tm2=t.match(/Terminal\s*[:\-]?\s*(T?\d)\b/i);if(tm2&&R.seat&&R.seat.indexOf('Terminal')<0)R.seat+=' · Terminal '+tm2[1].replace(/^T/i,'');else if(tm2&&!R.seat)R.seat='Terminal '+tm2[1].replace(/^T/i,'');
+  if(R.t){var AN={'6E':'IndiGo','AI':'Air India','UK':'Vistara','SG':'SpiceJet','QP':'Akasa Air','IX':'Air India Express','I5':'AIX Connect','9I':'Alliance Air'};m=R.t.match(/^(6E|AI|UK|SG|QP|IX|I5|9I)-/);if(m&&AN[m[1]])R.t=AN[m[1]]+' '+R.t}
+  else{m=t.match(/\b(6E|AI|UK|SG|QP|IX|I5|9I)[\s-]?(\d{2,4})\b/);if(m)R.t=({'6E':'IndiGo','AI':'Air India','UK':'Vistara','SG':'SpiceJet','QP':'Akasa Air','IX':'Air India Express','I5':'AIX Connect','9I':'Alliance Air'})[m[1]]+' '+m[1]+'-'+m[2]}
+  m=t.match(/Boarding\s*Time[\s\S]{0,60}?(\d{1,2}[:.]\d{2})/i);if(m&&R.tm&&m[1].replace('.',':')!=R.tm){var bb=tkTimes(m[1]);if(bb.length)R.note='Boarding time '+bb[0].v}}
+ // ---- BUS ----
+ if(k=='bus'){var sl=[],sr=/Seats?\s*(?:No\.?)?\s*[:\-]?\s*([A-Z]?\d{1,2}[A-Z]?)\b/gi,sq;while(sq=sr.exec(t)){var sv=sq[1].toUpperCase();if(sl.indexOf(sv)<0)sl.push(sv)}if(sl.length)R.seat='Seat '+sl.join(', ');m=t.match(/((?:Non[-\s]?AC|AC)?\s*(?:Volvo|Multi[-\s]?Axle|Semi[-\s]?Sleeper|Sleeper|Seater)[A-Za-z0-9 +\/()\-]{0,28})/i);if(m)R.cls=tkClean(m[1]).trim();
+  var bp=t.match(/Boarding\s*(?:Point|At)?\s*[:\-]\s*([^\n]{3,60})/i),dp=t.match(/Dropping\s*(?:Point)?\s*[:\-]\s*([^\n]{3,60})/i),nn=[];if(bp)nn.push('Boarding: '+tkClean(bp[1]));if(dp)nn.push('Dropping: '+tkClean(dp[1]));if(nn.length)R.note=nn.join(' · ')
+  var ar=t.match(/(?:Arrival|Reach(?:ing)?|Drop(?:ping)?\s*time)\s*(?:Time)?\s*[:\-]?\s*(\d{1,2}[:.]\d{2}\s*(?:am|pm)?)/i);if(ar){var a2=tkTimes(ar[1]);if(a2.length)R.ar=a2[0].v}}
+ // ---- MOVIE ----
+ if(k=='movie'){var plat=/(bookmyshow|paytm|ticketnew|district|e-?ticket|booking|confirm)/i,ci=-1;for(i=0;i<Math.min(lines.length,12);i++)if(/\(\s*(?:U\/?A|UA|A|U|S|PG|PG-?13)\s*\)\s*$/.test(lines[i])){ci=i;break}
+  if(ci<0)for(i=1;i<Math.min(lines.length,12);i++)if(/\b(Hindi|English|Gujarati|Tamil|Telugu|Malayalam|Kannada|Marathi)\b/i.test(lines[i])&&/\b(2D|3D|IMAX|4DX)\b/i.test(lines[i])){ci=i-1;break}
+  if(ci>=0&&!plat.test(lines[ci])&&lines[ci].length<=60)R.t=tkClean(lines[ci]);var fm=[],seen={},re9=/\b(IMAX|4DX|3D|2D|Hindi|English|Gujarati|Tamil|Telugu|Malayalam|Kannada|Marathi|Bengali|Punjabi)\b/gi,q;while(q=re9.exec(t)){var z=q[1].toUpperCase()==q[1]&&q[1].length<=4?q[1].toUpperCase():tkTC(q[1]);if(!seen[z]){seen[z]=1;fm.push(z)}}if(fm.length)R.cls=fm.slice(0,3).join(', ');
+  var sm=t.match(/(?:audi(?:torium)?|screen)\s*0?(\d{1,2})\s*[-–:,]?\s*(?:(?:gold|prime|recliner|premium|classic|executive|royal|platinum|silver|insignia)\s*[-–:]?\s*)?([A-Z]{1,2}\s?-?\d{1,2}(?:\s*,\s*[A-Z]{1,2}\s?-?\d{1,2}){0,7})/i);
+  if(sm){var pq=[];pq.push('Seat '+sm[2].replace(/\s+/g,'').replace(/,/g,', ').toUpperCase());pq.push('Screen '+sm[1]);R.seat=pq.join(' · ')}
+  if(R.t)R.t=R.t.replace(/\s*[\[(]\s*(?:U\/?A|UA|A|U|S|PG|PG-?13)\s*[\])]\s*$/i,'').replace(/\s*[-|,]\s*(?:hindi|english|gujarati|tamil|telugu).*$/i,'').trim()}
+ if(!R.pnr){var pr=/(?:PNR|Booking\s*Ref(?:erence)?|Confirmation\s*(?:Code|No\.?)|Record\s*Locator|Booking\s*(?:ID|No\.?))\b(?:\s*\(\s*PNR\s*\))?[^A-Za-z0-9\n]{0,14}([A-Z0-9]{6,10})\b/gi,pm;while(pm=pr.exec(t)){var pv=pm[1].toUpperCase();if(/\d/.test(pv)||/^[A-Z]{6}$/.test(pv)){if(!/^(NUMBER|REFERENCE|BOOKING|DETAILS|PASSENG)/.test(pv)){R.pnr=pv;break}}}}
+ if(k=='flight'){if(R.t&&R.t==R.t.toUpperCase())R.t=R.t.replace(/^([A-Za-z ]+?)(?= [A-Z0-9]{2}-\d)/,function(x){return tkTC(x)});if(!R.ar){m=t.match(/Arriv(?:es|al|ing)\s*(?:Time)?\s*[:\-]?\s*(\d{1,2}[:.]\d{2})/i);if(m){var a3=tkTimes(m[1]);if(a3.length)R.ar=a3[0].v}}}
+ // ---- fallbacks: never leave the title empty ----
+ if(!R.t){var skip=/(ticket|booking|e-?ticket|order|payment|confirm|invoice|receipt|www|http|helpline|customer|terms|valid|please|thank|total|fare|₹|rs\.?\s*\d|^\d)/i;for(i=0;i<Math.min(lines.length,10);i++){var Ln=tkClean(lines[i]);if(Ln.length>=3&&Ln.length<=40&&(Ln.match(/[A-Za-z]/g)||[]).length>=3&&!skip.test(Ln)){R.t=Ln;break}}}
+ return R}
+
+/* ---------- Ticket form v2 (v-reader 2) ---------- */
+[['Passengers','यात्री','મુસાફરો'],['Class / type','क्लास / प्रकार','ક્લાસ / પ્રકાર'],['Arrival time (e.g. 06:20 next day)','पहुँचने का समय (जैसे 06:20 अगले दिन)','પહોંચવાનો સમય (જેમ કે 06:20 બીજા દિવસે)'],['Arrives','पहुँचेगा','પહોંચશે'],['Class','क्लास','ક્લાસ'],['Terminal','टर्मिनल','ટર્મિનલ'],['Type','प्रकार','પ્રકાર']].forEach(function(a){if(!LT[a[0]])LT[a[0]]=a});
+function tkSel(k){var two=(k=='flight'||k=='bus'||k=='train'),a=$('#tkto');if(a)a.style.display=two?'':'none';var r=$('#tkar');if(r)r.style.display=two?'':'none';var f1=$('#tkf');if(f1)f1.placeholder=two?Lx('From'):Lx('Place / cinema')}
+function tkForm(id){var x=(S.tk||[]).find(function(y){return y.id==id})||{k:'flight',t:'',fr:'',to:'',dt:lt(),tm:'',seat:'',pnr:'',amt:'',note:'',rm:1};PI='';
+ sheet('<h3>🎫 '+(id?Lx('Edit ticket'):Lx('New ticket'))+'</h3><select id="tkk" onchange="tkSel(this.value)">'+Object.keys(TKK).map(function(k){return '<option value="'+k+'"'+(k==x.k?' selected':'')+'>'+TKK[k][0]+' '+Lx(TKK[k][1])+'</option>'}).join('')+'</select><input id="tkt" placeholder="'+esc(Lx('Title (e.g. IndiGo 6E-123)'))+'" value="'+esc(x.t)+'"><input id="tkf" placeholder="'+esc(Lx('From'))+'" value="'+esc(x.fr)+'"><input id="tkto" placeholder="'+esc(Lx('To'))+'" value="'+esc(x.to)+'"><small>'+Lx('Date')+'</small><input id="tkd" type="date" value="'+x.dt+'"><small>'+Lx('Time')+'</small><input id="tkm" type="time" value="'+(x.tm||'')+'"><input id="tks" placeholder="'+esc(Lx('Seat / Coach / Gate'))+'" value="'+esc(x.seat)+'"><input id="tkp" placeholder="'+esc(Lx('PNR / Booking ID'))+'" value="'+esc(x.pnr)+'"><input id="tkps" placeholder="'+esc(Lx('Passengers'))+'" value="'+esc(x.ps||'')+'"><input id="tkcl" placeholder="'+esc(Lx('Class / type'))+'" value="'+esc(x.cl||'')+'"><input id="tkar" placeholder="'+esc(Lx('Arrival time (e.g. 06:20 next day)'))+'" value="'+esc(x.ar||'')+'"><input id="tka" type="number" inputmode="decimal" placeholder="'+esc(Lx('Amount'))+'" value="'+(x.amt||'')+'"><input id="tkn" placeholder="'+esc(Lx('Note'))+'" value="'+esc(x.note)+'">'+tkPhotoBox(id?'tk'+id:'')+chk('tkr',Lx('Remind me (day before and 2 hours before)'),x.rm!==0)+(id?(x.ex?'<small>✓ '+Lx('Expense added')+'</small>':''):chk('tke',Lx('Also add as expense'),false))+'<button class="pb" onclick="tkS('+(id||0)+')">'+Lx('Save')+'</button>'+(id?'<button class="pb dg" onclick="tkDel('+id+')">'+Lx('Delete')+'</button>':''));tkSel(x.k)}
+function tkS(id){var old=(S.tk||[]).find(function(y){return y.id==id}),k=$('#tkk').value,two=(k=='flight'||k=='bus'||k=='train');if(!$('#tkd').value){$('#tkd').focus();return}
+ var o={id:id||Date.now(),k:k,t:$('#tkt').value.trim(),fr:$('#tkf').value.trim(),to:two?$('#tkto').value.trim():'',dt:$('#tkd').value,tm:$('#tkm').value,seat:$('#tks').value.trim(),pnr:$('#tkp').value.trim(),amt:+$('#tka').value||0,note:$('#tkn').value.trim(),ps:$('#tkps').value.trim(),cl:$('#tkcl').value.trim(),ar:two?$('#tkar').value.trim():'',rm:$('#tkr').checked?1:0};
+ if(old&&old.ex)o.ex=old.ex;
+ var ke=$('#tke');if(!id&&ke&&ke.checked&&o.amt>0)o.ex=hkExp(o.amt,(k=='movie'||k=='event')?'Fun':'Travel','🎫 '+(o.t||Lx(TKK[k][1])),0);
+ if(PI)setI('tk'+o.id,PI);S.tk=(S.tk||[]).filter(function(y){return y.id!=o.id});S.tk.push(o);cl();save();remind()}
+function tkApply(r,isNew){var n=0,s=$('#tkk');
+ if(r.k&&isNew&&s&&s.value!=r.k){s.value=r.k;tkSel(r.k);n++}
+ var two=s&&(s.value=='flight'||s.value=='bus'||s.value=='train');
+ n+=tkSet('tkt',r.t);n+=tkSet('tkf',r.fr);if(two)n+=tkSet('tkto',r.to);
+ n+=tkSet('tkd',r.dt,isNew);n+=tkSet('tkm',r.tm,isNew);n+=tkSet('tks',r.seat);n+=tkSet('tkp',r.pnr);n+=tkSet('tka',r.amt);
+ n+=tkSet('tkps',r.ps);n+=tkSet('tkcl',r.cls);if(two)n+=tkSet('tkar',r.ar);n+=tkSet('tkn',r.note);
+ if(window.csSync)csSync();return n}
+
 /* ---------- Ticket cards (v-card 1) ---------- */
 (function(){
 var st=document.createElement('style');
@@ -1041,9 +1129,9 @@ function tkRow(x){var k=TKK[x.k]||TKK.event,two=(x.k=='flight'||x.k=='bus'||x.k=
  h='<div class="tkh"><span class="ic">'+k[0]+'</span><div class="tkt">'+esc(x.t||Lx(k[1]))+'</div>'+(w?'<span class="tkw">'+esc(w)+'</span>':'')+'</div>';
  if(two&&(x.fr||x.to)){var sd=function(v,al){var cd=tkCode(v);return '<div'+(al?' style="text-align:right"':'')+'>'+(cd?'<b class="tkbig">'+esc(cd)+'</b><small>'+esc(tkCity(v))+'</small>':'<b class="tkbig tkbs">'+esc(tkCity(v)||'—')+'</b>')+'</div>'};r='<div class="tkr">'+sd(x.fr,0)+'<div class="tkar">→</div>'+sd(x.to,1)+'</div>'}
  else if(!two&&x.fr){r='<div class="tkr"><div><b class="tkbig" style="font-size:17px;letter-spacing:0;white-space:normal">'+esc(x.fr)+'</b></div></div>'}
- c=tkCell(Lx('Date'),dFmt(x.dt))+tkCell(Lx('Time'),x.tm||'');
- String(x.seat||'').split(/\s*·\s*/).filter(Boolean).forEach(function(p){var m=p.match(/^(Seat|Gate|Coach|Screen|Berth)\s+(.+)$/i);c+=m?tkCell(Lx(m[1].charAt(0).toUpperCase()+m[1].slice(1).toLowerCase()),m[2]):tkCell(Lx('Seat'),p)});
- c+=tkCell(Lx('PNR'),x.pnr||'')+(x.amt?'<div class="tkm">'+f(x.amt)+'</div>':'');
+ c=tkCell(Lx('Date'),dFmt(x.dt))+tkCell(Lx('Time'),x.tm||'')+(two?tkCell(Lx('Arrives'),x.ar||''):'')+tkCell(Lx('Class'),x.cl||'');
+ String(x.seat||'').split(/\s*·\s*/).filter(Boolean).forEach(function(p){var m=p.match(/^(Seat|Gate|Coach|Screen|Berth|Terminal|Block|Row|Section|Stand|Entry)\s+(.+)$/i);c+=m?tkCell(Lx(m[1].charAt(0).toUpperCase()+m[1].slice(1).toLowerCase()),m[2]):tkCell(Lx('Seat'),p)});
+ c+=tkCell(Lx('PNR'),x.pnr||'')+(x.ps?'<div class="tkv" style="flex-basis:100%"><small>'+esc(Lx('Passengers'))+'</small><b>'+esc(x.ps)+'</b></div>':'')+(x.amt?'<div class="tkm">'+f(x.amt)+'</div>':'');
  return '<div class="tkc'+(past?' tkp':'')+'" style="--tk:'+col+'" onclick="tkForm('+x.id+')">'+h+r+'<div class="tkd"><i></i><i></i></div><div class="tkg">'+c+'</div></div>'}
 function TK(){var t=lt(),all=(S.tk||[]).slice(),up=all.filter(function(x){return x.dt>=t}).sort(tkCmp),pa=all.filter(function(x){return x.dt<t}).sort(function(a,b){return tkCmp(b,a)});
  return '<h1>🎫 '+Lx('Tickets')+'</h1><button class="pb" onclick="tkForm(0)">+ '+Lx('Add ticket')+'</button><h2>'+Lx('Upcoming')+'</h2><div>'+(up.map(tkRow).join('')||'<div class="card"><div class="empty">'+Lx('No upcoming tickets')+'</div></div>')+'</div><h2>'+Lx('Past')+'</h2><div>'+(pa.map(tkRow).join('')||'<div class="card"><div class="empty">—</div></div>')+'</div>'+hkMeter()}
