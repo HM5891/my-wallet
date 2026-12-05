@@ -138,7 +138,7 @@ function sg(id){const n=$('#gn').value.trim();if(!n)return;const o={id:id||Date.
 
 let UT='lent',Y=lt().slice(0,4),SQ=0;
 const nx=m=>{const x=new Date(m+'-15');x.setMonth(x.getMonth()+1);return x.toISOString().slice(0,7)};
-const P2=(n)=>Capacitor.registerPlugin(n);
+const P2=(n)=>{if(Capacitor.Plugins&&Capacitor.Plugins[n])return Capacitor.Plugins[n];return Capacitor.registerPlugin(n)};
 function UR(u){return `<div class="li" onclick="udForm(${u.id})"><span class="ic">${u.t=='lent'?'📤':'📥'}</span><div>${esc(u.n)}<small>${u.t=='lent'?'You gave':'You took'} ${f(u.a)}${u.due?' · due '+u.due:''}${u.note?' · '+esc(u.note):''}</small></div><b class="${u.t=='lent'?'g':'r'}">${f(u.a-u.p)}</b></div>`}
 const ud2=t=>S.ud.filter(u=>u.t==t).reduce((s,u)=>s+u.a-u.p,0);
 function UD(){return `<h1>🤝 Udhar</h1><div class="row2"><div class="card"><small>To receive</small><br><b class="g" style="font-size:20px">${f(ud2('lent'))}</b></div><div class="card"><small>To pay</small><br><b class="r" style="font-size:20px">${f(ud2('borrowed'))}</b></div></div><button class="pb" onclick="udForm(0)">+ Add udhar</button><h2>Open</h2><div class="card">${S.ud.filter(u=>u.p<u.a).map(UR).join('')||'<div class="empty">Nothing pending 🎉</div>'}</div><h2>Settled</h2><div class="card">${S.ud.filter(u=>u.p>=u.a).map(UR).join('')||'<div class="empty">—</div>'}</div>`}
@@ -160,7 +160,7 @@ function exForm(){sheet(`<h3>Export</h3><button class="pb" onclick="cl();shF('wa
 async function shF(n,d){try{const r=await P2('Filesystem').writeFile({path:n,data:d,directory:'CACHE',encoding:'utf8'});await P2('Share').share({title:n,url:r.uri});bkMark(n)}catch(e){try{await navigator.clipboard.writeText(d);bkMark(n);alert('Share not available - data copied to clipboard instead')}catch(x){alert('Export failed')}}}
 async function bioGo(reason){var nat=typeof Capacitor!='undefined'&&Capacitor.isPluginAvailable&&Capacitor.isPluginAvailable('BiometricAuthNative'),old=typeof Capacitor!='undefined'&&Capacitor.isPluginAvailable&&Capacitor.isPluginAvailable('BiometricAuth');
  if(!nat&&!old)throw {code:'nolib',message:'The fingerprint part is not inside this app build.'};
- var N=P2(nat?'BiometricAuthNative':'BiometricAuth');
+ var nm=nat?'BiometricAuthNative':'BiometricAuth',N=(Capacitor.Plugins&&Capacitor.Plugins[nm])||P2(nm);
  if(nat&&N.checkBiometry){var c=await N.checkBiometry();if(c&&c.isAvailable===false)throw {code:'unavail',message:(c.reason||'No fingerprint is set up on this phone.')+(c.code?' ('+c.code+')':'')}}
  return nat?N.internalAuthenticate({reason:reason,cancelTitle:'Cancel',androidTitle:'My Wallet',androidSubtitle:reason}):N.authenticate({reason:reason})}
 function bioErr(e){var c=(e&&e.code)||'';if(c=='userCancel'||c=='systemCancel'||c=='appCancel'||c=='userFallback')return;alert('Fingerprint problem: '+((e&&e.message)||c||'unknown')+'\n\nYour PIN still works.')}
