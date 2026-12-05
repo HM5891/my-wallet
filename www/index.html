@@ -912,8 +912,10 @@ function tkParse(raw,today){today=today||lt();var t=String(raw||'').replace(/\r/
  if(bd&&bsc>=0)R.dt=bd.v;
  // times
  var ts=tkTimes(t),bt=null,tsc=-99;
- ts.forEach(function(x){var c=low.slice(Math.max(0,x.i-40),x.i),s=0;if(/(depart|\bdep\b|boarding|\bshow\b|start|\btime\b|report)/.test(c))s+=2;if(/(arriv|\barr\b|reach|book|issued|print|generated|payment|transaction|\bend\b)/.test(c))s-=3;if(bd&&bsc>=0&&x.i>=bd.e&&x.i-bd.e<=16)s+=3;x.s=s;if(s>tsc){tsc=s;bt=x}});
+ ts.forEach(function(x){var c=low.slice(Math.max(0,x.i-40),x.i),s=0;if(/(depart|\bdep\b|boarding|\bshow\b|start|\btime\b|report)/.test(c))s+=2;if(/(depart|\bdep\b)/.test(c))s+=1;if(/(arriv|\barr\b|reach|book|issued|print|generated|payment|transaction|\bend\b)/.test(c))s-=3;if(bd&&bsc>=0&&x.i>=bd.e&&x.i-bd.e<=16)s+=3;x.s=s;if(s>tsc){tsc=s;bt=x}});
  if(bt&&tsc>=0)R.tm=bt.v;
+ var hb=t.match(/(Boarding|Departure|Dep)\s*Time[\s\S]{0,30}?(Boarding|Departure|Dep)\s*Time/i);if(hb&&hb[1].toLowerCase()!=hb[2].toLowerCase()){var e0=hb.index+hb[0].length,tl=ts.filter(function(x){return x.i>=e0&&x.i-e0<=90});if(tl.length>=2)R.tm=(/^b/i.test(hb[1])?tl[1]:tl[0]).v}
+ var dm=t.match(/Departure\s*Time\s*[:\-]?\s*\d{1,2}[:.]\d{2}/i);if(dm){var d1=tkTimes(dm[0]);if(d1.length)R.tm=d1[d1.length-1].v}
  // PNR / booking id
  m=t.match(/PNR\s*(?:No\.?|Number|#)?\s*[:\-]?\s*([0-9OIl]{10})(?!\w)/i);
  if(m)R.pnr=m[1].replace(/[Oo]/g,'0').replace(/[Il]/g,'1');
@@ -929,7 +931,7 @@ function tkParse(raw,today){today=today||lt();var t=String(raw||'').replace(/\r/
  if(R.k=='train'){var cm=t.match(/(?:CNF|RAC|WL|GNWL|RLWL|PQWL)?\s*\/?\s*\b([A-Z]{1,2}\d{1,2})\s*\/\s*(\d{1,3})\b(?:\s*\/\s*([A-Z]{2,12}))?/);
   if(cm&&/^(S|B|A|H|G|C|D|E|M|W)/.test(cm[1])){parts.push('Coach '+cm[1]);parts.push('Seat '+cm[2]+(cm[3]?' '+tkClean(cm[3]):''))}
   else{var c1=t.match(/Coach\s*(?:No\.?)?\s*[:\-]?\s*([A-Z]{1,2}\d{0,2})\b/i),s1=t.match(/(?:Seat|Berth)\s*(?:No\.?)?\s*[:\-]?\s*(\d{1,3}(?:\s*[,\/]?\s*[A-Z]{2,5})?)/i);if(c1)parts.push('Coach '+c1[1].toUpperCase());if(s1)parts.push('Seat '+tkClean(s1[1]))}}
- else if(R.k=='flight'){var s2=t.match(/Seat\s*[:\-]?\s*(\d{1,2}\s?[A-F])\b/i),g2=t.match(/Gate\s*[:\-]?\s*([A-Z]?\d{1,3}[A-Z]?)\b/i);if(s2)parts.push('Seat '+s2[1].replace(/\s/g,'').toUpperCase());if(g2)parts.push('Gate '+g2[1].toUpperCase())}
+ else if(R.k=='flight'){var s2=t.match(/Seat\s*[:\-]?\s*(\d{1,2}\s?[A-F])\b/i),g2=t.match(/Gate\s*[:\-]?\s*([A-Z]?\d{1,3}[A-Z]?)\b/i);if(!s2){s2=t.match(/\b(\d{1,2}[A-F])\b(?![\s-]?\d)/)}if(s2)parts.push('Seat '+s2[1].replace(/\s/g,'').toUpperCase());if(g2)parts.push('Gate '+g2[1].toUpperCase())}
  else if(R.k=='bus'){var s3=t.match(/Seats?(?:\s*No\.?)?\s*[:\-]?\s*([A-Z]?\d{1,2}[A-Z]?(?:\s*,\s*[A-Z]?\d{1,2}[A-Z]?){0,5})/i);if(s3)parts.push('Seat '+tkClean(s3[1]).toUpperCase())}
  else{var s4=t.match(/Seats?\s*(?:No\.?)?\s*[:\-]?\s*([A-Z]{1,2}[\s\-]?\d{1,2}(?:\s*,\s*[A-Z]{1,2}[\s\-]?\d{1,2}){0,5})/i),a4=t.match(/(?:Screen|Audi(?:torium)?)\s*[:\-]?\s*(\d{1,2})\b/i);if(s4)parts.push('Seat '+tkClean(s4[1]).toUpperCase());if(a4)parts.push('Screen '+a4[1])}
  R.seat=parts.join(' · ');
@@ -937,7 +939,7 @@ function tkParse(raw,today){today=today||lt();var t=String(raw||'').replace(/\r/
  var lines=t.split('\n').map(function(l){return l.trim()}).filter(Boolean);
  if(R.k=='flight'||R.k=='bus'||R.k=='train'||!R.k){
   var f=t.match(/(?:^|\n|\s)(?:From|Origin|Source|Departure\s*From)(?:\s*[:\-]\s*|\s{2,})([^\n]+)/i),to=t.match(/(?:^|\n|\s)(?:To|Destination|Reservation\s*Upto|Arrival\s*At|Going\s*To)(?:\s*[:\-]\s*|\s{2,})([^\n]+)/i);
-  if(f)R.fr=tkPlace(f[1]);if(to)R.to=tkPlace(to[1]);
+  var bad=function(v){return /^\s*(from|to|boarding|date|time|departure|arrival|gate|zone|seat|class|flight|passenger|name|pnr|seq|terminal)\b/i.test(v)};if(f&&!bad(f[1]))R.fr=tkPlace(f[1]);if(to&&!bad(to[1]))R.to=tkPlace(to[1]);
   if(!R.fr||!R.to){for(i=0;i<lines.length;i++){var L=lines[i];if(L.length>90)continue;
     var a=L.match(/\b([A-Z]{3})\s*(?:→|->|➔|➝|>|\bto\b|–|—|-)\s*([A-Z]{3})\b/);
     if(a&&(TKAP[a[1]]||TKAP[a[2]])){R.fr=R.fr||tkPlace(a[1]);R.to=R.to||tkPlace(a[2]);break}
@@ -945,6 +947,7 @@ function tkParse(raw,today){today=today||lt();var t=String(raw||'').replace(/\r/
     if(b&&!/(please|carry|valid|proof|ticket|journey|booking|refund|cancel|show|present|note|terms|id card|passenger)/i.test(L)&&b[1].split(' ').length<=4&&b[2].split(' ').length<=4){R.fr=R.fr||tkPlace(b[1]);R.to=R.to||tkPlace(b[2]);break}}}
   if(!R.fr){var bp=t.match(/Boarding\s*(?:At|Station|Point)?\s*[:\-]\s*([^\n]+)/i);if(bp)R.fr=tkPlace(bp[1])}
   if(!R.to){var dp=t.match(/Dropping\s*(?:Point)?\s*[:\-]\s*([^\n]+)/i);if(dp)R.to=tkPlace(dp[1])}
+  if(R.k=='flight'){var cs=[];(t.match(/\b[A-Z]{3}\b/g)||[]).forEach(function(c){if(TKAP[c]&&cs.indexOf(c)<0)cs.push(c)});if(cs.length>=2){R.fr=tkPlace(cs[0]);R.to=tkPlace(cs[1])}}
   if(R.k=='flight'){var fm=t.match(/\b(6E|AI|UK|SG|QP|IX|G8|I5|S5|IX)[\s-]?(\d{2,4})\b/),an=t.match(/(IndiGo|Air India Express|Air India|SpiceJet|Vistara|Akasa Air|Alliance Air)/i);if(fm||an)R.t=((an?an[1]:'')+' '+(fm?fm[1]+'-'+fm[2]:'')).trim()}
   else if(R.k=='train'){var tm=t.match(/\b(\d{5})\s*[\/\-]\s*([A-Za-z][A-Za-z .]{2,28}?)(?=\s{2,}|\n|$)/);if(tm)R.t=tm[1]+' '+tkClean(tm[2]);else{var tm2=t.match(/Train\s*(?:No\.?|Number)?\s*[:\-]?\s*(\d{5})/i);if(tm2)R.t='Train '+tm2[1]}}
   else if(R.k=='bus'){for(i=0;i<lines.length;i++){if(/(travels|tours|transport|roadways|volvo|\bbus\b|travel)/i.test(lines[i])&&lines[i].length<=45&&!/(ticket|booking|boarding|dropping|seat)/i.test(lines[i])){R.t=tkClean(lines[i]);break}}}
