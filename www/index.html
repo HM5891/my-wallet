@@ -43,7 +43,7 @@ input,select,textarea{width:100%;padding:13px;margin:6px 0;background:var(--c2);
 <script>
 const D={e:[['Food','🍽️'],['Groceries','🛒'],['Travel','✈️'],['Fuel','⛽'],['Hospital','🏥'],['Shopping','🛍️'],['Bills','💡'],['Rent','🏠'],['Education','🎓'],['Fun','🎬'],['Gifts','🎁'],['EMI/Loan','💳'],['Other','📦']],i:[['Salary','💰'],['Business','💼'],['Rental','🏘️'],['Interest','📈'],['Gift','🎉'],['Other','📦']]};
 const P=['#FCD535','#0ECB81','#5B9DFF','#F6465D','#B17CFF','#FF9F43','#2DD4BF','#F472B6','#A3E635','#848E9C'];
-const DEF=()=>({tx:[],acc:[{id:1,n:'Cash',i:'💵',o:0},{id:2,n:'Bank',i:'🏦',o:0},{id:3,n:'UPI',i:'📱',o:0}],bud:{},goals:[],cx:[],cur:'₹',th:'dark',pin:'',plan:{inc:0,fix:0,pct:20},sd:{},ud:[],rec:[],bio:false,nw:[],nwh:{},cc:[],wk:[],wu:10,dr:false,lang:'en',roll:false,pp:[],tgt:{},pause:{},rc:{},up:0,sp:{on:true,min:1000,rows:[{id:1,n:'Savings & goals',i:'🏦',pct:15},{id:2,n:'Emergency',i:'🚨',pct:10},{id:3,n:'Hospital',i:'🏥',pct:5},{id:4,n:'Travel',i:'✈️',pct:5},{id:5,n:'Family & gifts',i:'🎁',pct:10}]},spl:{},mv:[],fav:[],lastBk:'',bkSn:'',msDone:'',hh:{}});
+const DEF=()=>({tx:[],acc:[{id:1,n:'Cash',i:'💵',o:0},{id:2,n:'Bank',i:'🏦',o:0},{id:3,n:'UPI',i:'📱',o:0}],bud:{},goals:[],cx:[],cur:'₹',th:'dark',pin:'',plan:{inc:0,fix:0,pct:20},sd:{},ud:[],rec:[],bio:false,nw:[],nwh:{},cc:[],wk:[],wu:10,dr:false,lang:'en',roll:false,pp:[],tgt:{},pause:{},rc:{},up:0,sp:{on:true,min:1000,rows:[{id:1,n:'Savings & goals',i:'🏦',pct:15},{id:2,n:'Emergency',i:'🚨',pct:10},{id:3,n:'Hospital',i:'🏥',pct:5},{id:4,n:'Travel',i:'✈️',pct:5},{id:5,n:'Family & gifts',i:'🎁',pct:10}]},spl:{},mv:[],fav:[],lastBk:'',bkSn:'',msDone:'',hh:{},tk:[],hl:{vs:[],lb:[]}});
 let S;try{S=Object.assign(DEF(),JSON.parse(localStorage.getItem('w2')||'null')||{tx:JSON.parse(localStorage.getItem('tx')||'[]')})}catch(e){S=DEF()}
 const $=q=>document.querySelector(q),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const f=n=>(n<0?'-':'')+S.cur+Math.round(Math.abs(n)).toLocaleString('en-IN');
@@ -62,10 +62,10 @@ const sheet=h=>{$('#sc').innerHTML=h;$('#sh').style.display='flex';tr();icons()}
 const byCat=l=>{const o={};ex(l).forEach(t=>o[t.cat]=(o[t.cat]||0)+t.a);return Object.entries(o).sort((a,b)=>b[1]-a[1])};
 const row=t=>`<div class="tx" onclick="${t.tr?'trView('+t.id+')':'txForm('+t.id+')'}"><span class="ic">${ic(t.cat)}</span><div><b>${esc(t.cat)}</b><small>${t.pp?pn(t.pp)+' · ':''}${esc(t.note||an(t.acc))} · ${t.date.slice(5)}${imgOf(t.id)?' · 📷':''}${t.fa?' · 🏦 '+f(t.fa)+' from fund':''}</small></div><b class="${t.type=='i'?'g':'r'}">${t.type=='i'?'+':'−'}${f(t.a)}</b></div>`;
 const mnav=()=>`<div class="mn"><button onclick="sm(-1)">‹</button><b>${mn(M)}</b><button onclick="sm(1)">›</button></div>`;
-function R0(){document.body.className=S.th=='light'?'light':'';$('#v').innerHTML={home:H,bk:BK,sp:SPG,rc:RC,pp:PP,pd:PD,nw:NW,cc:CC,ch:CH,ud:UD,yr:Yr,co:CO,tx:X,bud:B,rep:Rp,more:Mo}[tab]();document.querySelectorAll('nav button').forEach(b=>b.className=b.dataset.t==tab?'on':'')}
+function R0(){document.body.className=S.th=='light'?'light':'';$('#v').innerHTML={home:H,bk:BK,sp:SPG,rc:RC,pp:PP,pd:PD,nw:NW,cc:CC,ch:CH,ud:UD,yr:Yr,co:CO,tx:X,bud:B,rep:Rp,more:Mo,tk:TK,hl:HL}[tab]();document.querySelectorAll('nav button').forEach(b=>b.className=b.dataset.t==tab?'on':'')}
 function H(){const cm=CK(lt()),m=inM(cm),e=sum(ex(m)),i=sum(inc(m)),tot=S.acc.reduce((s,a)=>s+bal(a),0),tdy=sum(ex(S.tx.filter(t=>t.date==lt()))),rate=i>0?Math.round((i-e)/i*100):0,bu=S.bud._;
 return `<h1>👋 My Wallet</h1><div class="hero"><small>Total balance</small><div class="big">${f(tot)}</div><div class="hr"><div>⬇️ Income<b>${f(i)}</b></div><div>⬆️ Spent<b>${f(e)}</b></div><div>💎 Saved<b>${rate}%</b></div></div></div>
-${QT()}${hv('qi')?QI():''}${BKC()}${AL()}${DS()}${hv('rc')?RCT():''}${hv('ms')?MSC():''}${hv('sp')?SP():''}${hv('cm')?CM():''}${hv('ac')?ACC():''}
+${QT()}${hv('qi')?QI():''}${BKC()}${AL()}${DS()}${hv('tk')?TKC():''}${hv('hl')?HLC():''}${hv('rc')?RCT():''}${hv('ms')?MSC():''}${hv('sp')?SP():''}${hv('cm')?CM():''}${hv('ac')?ACC():''}
 ${hv('st')?`<div class="row2" style="margin-top:12px"><div class="card"><small>Spent today</small><br><b style="font-size:20px">${f(tdy)}</b></div><div class="card"><small>${bu?'Budget left':'This month'}</small><br><b style="font-size:20px" class="${bu&&e>bu?'r':''}">${f(bu?bu-e:e)}</b></div></div>`:''}
 ${bu&&e>bu*.8?`<div class="card" style="border-color:var(--r)">⚠️ You've used ${Math.round(e/bu*100)}% of your monthly budget</div>`:''}
 ${hv('wk')?WKC():''}
@@ -90,6 +90,8 @@ ${MX()}<h2>Settings</h2><div class="card"><div class="li" onclick="S.th=S.th=='d
 <div class="li" onclick="curForm()"><span class="ic">💱</span><div>Currency<small>${S.cur}</small></div></div>
 <div class="li" onclick="catForm()"><span class="ic">🏷️</span><div>Add category</div></div>
 <div class="li" onclick="hvSheet()"><span class="ic">🏠</span><div>Customize Home<small>Show or hide cards</small></div></div>
+<div class="li" onclick="tab='tk';R()"><span class="ic">🎫</span><div>Tickets<small>Flight, bus, train, movie</small></div></div>
+<div class="li" onclick="tab='hl';R()"><span class="ic">🩺</span><div>Health<small>Visits, medicines, lab reports</small></div></div>
 <div class="li" onclick="pinForm()"><span class="ic">🔒</span><div>App lock PIN<small>${S.pin?'On':'Off'}</small></div></div>
 <div class="li" onclick="exForm()"><span class="ic">📤</span><div>Export reports<small>Excel / report file</small></div></div><div class="li" onclick="bioT()"><span class="ic">👆</span><div>Fingerprint unlock<small>${S.bio?'On':'Off'}</small></div></div><div class="li" onclick="langForm()"><span class="ic">🌐</span><div>Language<small>${LN[S.lang||'en']}</small></div></div><div class="li" onclick="S.roll=!S.roll;save()"><span class="ic">♻️</span><div>Budget rollover<small>${S.roll?'On: unused budget carries to next month':'Off'}</small></div></div><div class="li" onclick="bkForm()"><span class="ic">💾</span><div>Backup / restore</div></div>
 <div class="li" onclick="if(confirm('Delete ALL data?')){S=DEF();save()}"><span class="ic">🗑️</span><div class="r">Reset everything</div></div></div>`}
@@ -182,7 +184,7 @@ function splitForm(){sheet(`<h3>✂️ Split a bill</h3><input id="sa" type="num
 function splitS(){const a=+$('#sa').value,ns=$('#sn').value.split(',').map(x=>x.trim()).filter(Boolean);if(!a||!ns.length)return;const sh=Math.round(a/(ns.length+1)*100)/100,o=$('#so').value,d=lt();S.tx.push({id:Date.now(),type:'e',a:sh,cat:$('#sc2').value,acc:+$('#sk').value,note:'Split: '+o,date:d});ns.forEach((n,i)=>S.ud.push({id:Date.now()+i+1,t:'lent',n,a:sh,p:0,due:'',note:'Split: '+o}));S.tx.sort((x,y)=>y.date.localeCompare(x.date));cl();tab='ud';save()}
 function MX(){return `<h2>Bills & EMI <a onclick="recForm(0)">+ Add</a></h2><div class="card">${S.rec.map(r=>`<div class="li" onclick="recForm(${r.id})"><span class="ic">${ic(r.cat)}</span><div>${esc(r.n)}<small>Monthly on day ${r.day} · auto-added · reminder 1 day before</small></div><b>${f(r.amt)}</b></div>`).join('')||'<div class="empty">Add rent, EMI, subscriptions…</div>'}</div><h2>Tools</h2><div class="card">${[['👨‍👩‍👧','People & family',"tab='pp'"],['🔄','Transfer money',"trForm()"],['💰','Income split',"tab='sp'"],['💎','Net worth',"tab='nw'"],['💳','Credit cards',"tab='cc'"],['🤝','Udhar tracker',"tab='ud'"],['🏆','Challenges & badges',"tab='ch'"],['📋','Report card',"tab='rc'"]].map(([i,t,c])=>`<div class="li" onclick="${c};R()"><span class="ic">${i}</span><div>${t}</div></div>`).join('')}<div class="li" onclick="splitForm()"><span class="ic">✂️</span><div>Split a bill</div></div></div>`}
 function DS(){const dd=new Date().getDate(),cm=lt().slice(0,7),l=S.rec.filter(r=>r.day>=dd&&r.day-dd<=5&&r.last!=cm),cs=S.cc.filter(c=>c.out>0&&dueIn(c.due)<=5),o=S.ud.filter(u=>u.p<u.a&&u.due&&u.due<=lt());return(l.length||cs.length||o.length)?`<div class="card" style="margin-top:12px;border-color:var(--y)"><b>🔔 Coming up</b>${l.map(r=>`<div class="li"><span class="ic">${ic(r.cat)}</span><div>${esc(r.n)}<small>Due in ${r.day-dd} day(s)</small></div><b>${f(r.amt)}</b></div>`).join('')}${cs.map(c=>`<div class="li" onclick="tab='cc';R()"><span class="ic">💳</span><div>${esc(c.n)} bill<small>Due in ${dueIn(c.due)} day(s)</small></div><b>${f(c.out)}</b></div>`).join('')}${o.map(u=>`<div class="li" onclick="tab='ud';R()"><span class="ic">🤝</span><div>${esc(u.n)}<small>Udhar overdue</small></div><b>${f(u.a-u.p)}</b></div>`).join('')}</div>`:''}
-async function remind(){if(!S.rec.length&&!S.cc.length&&!S.dr&&!S.pp.some(p=>p.bd))return;try{const L=P2('LocalNotifications');await L.requestPermissions();const p=await L.getPending();if(p.notifications.length)await L.cancel(p);const n=[];S.rec.forEach((r,i)=>n.push({id:i+1,title:'💸 '+r.n+' due soon',body:f(r.amt)+' due on day '+r.day,schedule:{on:{day:Math.max(1,r.day-1),hour:9,minute:0},allowWhileIdle:true}}));S.cc.forEach((c,i)=>n.push({id:100+i,title:'💳 '+c.n+' bill due soon',body:'Outstanding '+f(c.out),schedule:{on:{day:Math.max(1,c.due-2),hour:9,minute:0},allowWhileIdle:true}}));S.pp.filter(p=>p.bd).forEach((p,i)=>n.push({id:200+i,title:'🎂 '+p.n+"'s birthday today",body:'Time to wish them 🎁',schedule:{on:{month:+p.bd.slice(5,7),day:+p.bd.slice(8),hour:9,minute:0},allowWhileIdle:true}}));if(S.dr)n.push({id:900,title:'📝 Log today\'s spending',body:rb(),schedule:{on:{hour:21,minute:0},allowWhileIdle:true}});if(n.length)await L.schedule({notifications:n})}catch(e){}}
+async function remind(){if(!S.rec.length&&!S.cc.length&&!S.dr&&!S.pp.some(p=>p.bd)&&!hkHas())return;try{const L=P2('LocalNotifications');await L.requestPermissions();const p=await L.getPending();if(p.notifications.length)await L.cancel(p);const n=[];S.rec.forEach((r,i)=>n.push({id:i+1,title:'💸 '+r.n+' due soon',body:f(r.amt)+' due on day '+r.day,schedule:{on:{day:Math.max(1,r.day-1),hour:9,minute:0},allowWhileIdle:true}}));S.cc.forEach((c,i)=>n.push({id:100+i,title:'💳 '+c.n+' bill due soon',body:'Outstanding '+f(c.out),schedule:{on:{day:Math.max(1,c.due-2),hour:9,minute:0},allowWhileIdle:true}}));S.pp.filter(p=>p.bd).forEach((p,i)=>n.push({id:200+i,title:'🎂 '+p.n+"'s birthday today",body:'Time to wish them 🎁',schedule:{on:{month:+p.bd.slice(5,7),day:+p.bd.slice(8),hour:9,minute:0},allowWhileIdle:true}}));if(S.dr)n.push({id:900,title:'📝 Log today\'s spending',body:rb(),schedule:{on:{hour:21,minute:0},allowWhileIdle:true}});hkNotes().forEach(x=>n.push(x));if(n.length)await L.schedule({notifications:n})}catch(e){}}
 
 const LN={en:'English',hi:'हिन्दी',gu:'ગુજરાતી'};
 function CK(d){const sd=(S.plan&&S.plan.sd)||1,y=+d.slice(0,4),mo=+d.slice(5,7);if(sd<=1||+d.slice(8)>=sd)return d.slice(0,7);return mo==1?(y-1)+'-12':y+'-'+String(mo-1).padStart(2,'0')}
@@ -192,8 +194,8 @@ function pl(){const p=S.plan,sd=p.sd||1,n=new Date(),y=n.getFullYear(),mo=n.getM
 function planForm(){const p=S.plan;sheet(`<h3>Money plan</h3><small>Monthly income</small><input id="pi" type="number" inputmode="decimal" value="${p.inc||''}"><small>Fixed bills (rent, EMI, bills) per month</small><input id="pf" type="number" inputmode="decimal" value="${p.fix||''}"><small>Save % of income</small><input id="pp" type="number" inputmode="decimal" value="${p.pct}"><small>Month starts on day (1 = normal, or your salary day)</small><input id="ps" type="number" inputmode="numeric" value="${p.sd||1}"><button class="pb" onclick="S.plan={inc:+$('#pi').value||0,fix:+$('#pf').value||0,pct:Math.min(90,+$('#pp').value||0),sd:Math.min(28,Math.max(1,+$('#ps').value||1))};M=CK(lt());cl();save()">Save plan</button>`)}
 function TG(l){const o={};ex(l).forEach(t=>((t.note||'').match(/#\w+/g)||[]).forEach(g=>o[g]=(o[g]||0)+t.a));const r=Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,6);return r.length?`<h2>Tags</h2><div class="card">${r.map(([g,v])=>`<div class="li" onclick="tab='tx';q='${g}';R()"><div>${g}</div><b>${f(v)}</b></div>`).join('')}</div>`:''}
 function tagChips(){const s=new Set();S.tx.forEach(t=>((t.note||'').match(/#\w+/g)||[]).forEach(g=>s.add(g)));return s.size?`<div class="chips" style="margin-top:10px">${[...s].slice(0,10).map(g=>`<div class="chip ${q==g?'on':''}" onclick="q=q=='${g}'?'':'${g}';R()">${g}</div>`).join('')}</div>`:''}
-function bkForm(){sheet(`<h3>Backup / restore</h3><button class="pb" onclick="cl();shF('mywallet-backup-'+lt()+'.json',JSON.stringify(S))">📤 Share backup file (WhatsApp / Drive)</button><label class="pb gh" style="display:block;text-align:center">📥 Restore from file<input type="file" style="display:none" onchange="rsF(this)"></label><textarea id="bt" rows="3" placeholder="Or paste backup text here"></textarea><button class="pb gh" onclick="rsT($('#bt').value)">Restore from text</button><button class="pb gh" onclick="navigator.clipboard.writeText(JSON.stringify(S)).then(()=>alert('Copied'))">Copy backup as text</button>`)}
-function rsT(t){try{const o=JSON.parse(t);if(!o.tx)throw 0;S=Object.assign(DEF(),o);cl();save();alert('Restored ✓')}catch(e){alert('Invalid backup')}}
+function bkForm(){sheet(`<h3>Backup / restore</h3><button class="pb" onclick="cl();shF('mywallet-backup-'+lt()+'.json',bkData())">📤 Share backup file (WhatsApp / Drive)</button><label class="pb gh" style="display:block;text-align:center">📥 Restore from file<input type="file" style="display:none" onchange="rsF(this)"></label><textarea id="bt" rows="3" placeholder="Or paste backup text here"></textarea><button class="pb gh" onclick="rsT($('#bt').value)">Restore from text</button><button class="pb gh" onclick="navigator.clipboard.writeText(bkData()).then(()=>alert('Copied'))">Copy backup as text</button>`)}
+function rsT(t){try{const o=JSON.parse(t);if(!o.tx)throw 0;S=Object.assign(DEF(),o);if(o._img){try{localStorage.setItem('w2i',JSON.stringify(o._img))}catch(e){}}delete S._img;cl();save();alert('Restored ✓')}catch(e){alert('Invalid backup')}}
 function rsF(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>rsT(r.result);r.readAsText(f)}
 function langForm(){sheet(`<h3>🌐 Language</h3>${Object.entries(LN).map(([k,n])=>`<button class="pb ${S.lang==k?'':'gh'}" onclick="S.lang='${k}';cl();save()">${n}</button>`).join('')}`)}
 const LT=Object.fromEntries(`Home|होम|હોમ
@@ -289,6 +291,81 @@ days since last backup|दिन पहले आखिरी बैकअप �
 You have never made a backup|आपने अभी तक बैकअप नहीं लिया|તમે હજી સુધી બેકઅપ લીધો નથી
 Back up now|अभी बैकअप लें|હમણાં બેકઅપ લો
 Later|बाद में|પછી
+Tickets|टिकट|ટિકિટ
+Flight, bus, train, movie|फ्लाइट, बस, ट्रेन, मूवी|ફ્લાઇટ, બસ, ટ્રેન, મૂવી
+Health|स्वास्थ्य|આરોગ્ય
+Visits, medicines, lab reports|डॉक्टर विज़िट, दवाइयाँ, लैब रिपोर्ट|ડૉક્ટર વિઝિટ, દવાઓ, લેબ રિપોર્ટ
+Add ticket|टिकट जोड़ें|ટિકિટ ઉમેરો
+Upcoming|आने वाले|આવનારા
+Past|पुराने|જૂના
+No upcoming tickets|कोई आने वाला टिकट नहीं|કોઈ આવનારી ટિકિટ નથી
+Flight|फ्लाइट|ફ્લાઇટ
+Bus|बस|બસ
+Train|ट्रेन|ટ્રેન
+Movie|मूवी|મૂવી
+Event|इवेंट|ઇવેન્ટ
+Edit ticket|टिकट बदलें|ટિકિટ બદલો
+New ticket|नया टिकट|નવી ટિકિટ
+Title (e.g. IndiGo 6E-123)|शीर्षक (जैसे IndiGo 6E-123)|શીર્ષક (જેમ કે IndiGo 6E-123)
+To|तक|સુધી
+Place / cinema|जगह / सिनेमा|જગ્યા / સિનેમા
+Date|तारीख|તારીખ
+Time|समय|સમય
+Seat / Coach / Gate|सीट / कोच / गेट|સીટ / કોચ / ગેટ
+PNR / Booking ID|PNR / बुकिंग ID|PNR / બુકિંગ ID
+Amount|रकम|રકમ
+Note|नोट|નોંધ
+Remind me (day before and 2 hours before)|याद दिलाएँ (एक दिन पहले और 2 घंटे पहले)|યાદ અપાવો (એક દિવસ પહેલાં અને 2 કલાક પહેલાં)
+Also add as expense|खर्च में भी जोड़ें|ખર્ચમાં પણ ઉમેરો
+Add photo|फोटो जोड़ें|ફોટો ઉમેરો
+Change photo|फोटो बदलें|ફોટો બદલો
+Remove photo|फोटो हटाएँ|ફોટો હટાવો
+Today|आज|આજે
+Tomorrow|कल|આવતીકાલે
+Storage used|स्टोरेज इस्तेमाल|સ્ટોરેજ વપરાયું
+Storage almost full — back up and remove old photos|स्टोरेज लगभग भरा है — बैकअप लें और पुरानी फोटो हटाएँ|સ્ટોરેજ લગભગ ભરાયું — બેકઅપ લો અને જૂના ફોટા હટાવો
+Next ticket|अगला टिकट|આગલી ટિકિટ
+Doctor visit|डॉक्टर विज़िट|ડૉક્ટર વિઝિટ
+Lab report|लैब रिपोर्ट|લેબ રિપોર્ટ
+Add doctor visit|डॉक्टर विज़िट जोड़ें|ડૉક્ટર વિઝિટ ઉમેરો
+Add lab report|लैब रिपोर्ट जोड़ें|લેબ રિપોર્ટ ઉમેરો
+Medicines now|अभी की दवाइयाँ|હાલની દવાઓ
+Next visits|अगली विज़िट|આગલી વિઝિટ
+Doctor visits|डॉक्टर विज़िट|ડૉક્ટર વિઝિટ
+Lab reports|लैब रिपोर्ट|લેબ રિપોર્ટ
+No medicines right now|अभी कोई दवाई नहीं|હાલ કોઈ દવા નથી
+Nothing saved yet|अभी कुछ सेव नहीं|હજી કંઈ સેવ નથી
+Everyone|सभी|બધા
+Me|मैं|હું
+For|किसके लिए|કોના માટે
+Doctor name|डॉक्टर का नाम|ડૉક્ટરનું નામ
+Hospital / clinic|अस्पताल / क्लिनिक|હોસ્પિટલ / ક્લિનિક
+Diagnosis / problem|बीमारी / समस्या|બીમારી / સમસ્યા
+Medicines|दवाइयाँ|દવાઓ
+Medicine name|दवा का नाम|દવાનું નામ
+Dose (e.g. 1 tablet)|खुराक (जैसे 1 गोली)|ડોઝ (જેમ કે 1 ગોળી)
+Morning|सुबह|સવારે
+Afternoon|दोपहर|બપોરે
+Night|रात|રાત્રે
+Custom time|अपना समय|પોતાનો સમય
+Number of days|कितने दिन|કેટલા દિવસ
+Before food|खाने से पहले|જમતા પહેલાં
+After food|खाने के बाद|જમ્યા પછી
+Any time|कभी भी|ગમે ત્યારે
+Remove|हटाएँ|કાઢો
+Add medicine|दवा जोड़ें|દવા ઉમેરો
+Next visit date|अगली विज़िट की तारीख|આગલી વિઝિટની તારીખ
+Doctor fee / cost|डॉक्टर की फीस / खर्च|ડૉક્ટરની ફી / ખર્ચ
+Remind me about medicines and next visit|दवाइयों और अगली विज़िट की याद दिलाएँ|દવાઓ અને આગલી વિઝિટ માટે યાદ અપાવો
+Test name (e.g. Blood sugar)|टेस्ट का नाम (जैसे ब्लड शुगर)|ટેસ્ટનું નામ (જેમ કે બ્લડ સુગર)
+Lab name|लैब का नाम|લેબનું નામ
+Result / notes|नतीजा / नोट|પરિણામ / નોંધ
+Edit visit|विज़िट बदलें|વિઝિટ બદલો
+Edit lab report|लैब रिपोर्ट बदलें|લેબ રિપોર્ટ બદલો
+Medicine doses today|आज की दवाई की खुराकें|આજના દવાના ડોઝ
+Expense added|खर्च जुड़ गया|ખર્ચ ઉમેરાયો
+Next ticket card|अगला टिकट कार्ड|આગલી ટિકિટ કાર્ડ
+Health reminders card|स्वास्थ्य रिमाइंडर कार्ड|આરોગ્ય રિમાઇન્ડર કાર્ડ
 Press back again to exit|बाहर निकलने के लिए फिर से बैक दबाएँ|બહાર નીકળવા ફરી બેક દબાવો
 % more|% और|% વધુ
 ₹ more|₹ और|₹ વધુ
@@ -645,7 +722,7 @@ function WKC(){try{var cur=[],pv=0,tc=0,i;
 function hv(k){return !(S.hh&&S.hh[k])}
 function RCT(){return '<h2>Recent <a onclick="tab=\'tx\';R()">See all</a></h2><div class="card">'+(S.tx.slice(0,5).map(row).join('')||'<div class="empty">Tap + to add your first entry</div>')+'</div>'}
 function ACC(){return '<h2>Accounts</h2><div class="chips">'+S.acc.map(function(a){return '<div class="chip">'+a.i+' '+esc(a.n)+'<b>'+f(bal(a))+'</b></div>'}).join('')+'</div>'}
-function hvSheet(){var L=[['qi','Type-to-add box'],['rc','Recent entries'],['ms','Last month summary'],['sp','Money buckets card'],['cm','Money coach card'],['ac','Accounts'],['st','Spent today and this month'],['wk','This week'],['ts','Top spending'],['gl','Goals']];
+function hvSheet(){var L=[['qi','Type-to-add box'],['rc','Recent entries'],['ms','Last month summary'],['sp','Money buckets card'],['cm','Money coach card'],['ac','Accounts'],['st','Spent today and this month'],['wk','This week'],['ts','Top spending'],['gl','Goals'],['tk','Next ticket card'],['hl','Health reminders card']];
  sheet('<h3>🏠 '+Lx('Customize Home')+'</h3><small>'+Lx('Choose what to show on Home. Alerts and reminders always show.')+'</small>'+L.map(function(r){var on=hv(r[0]);return '<div class="li" onclick="hvTog(\''+r[0]+'\')"><div>'+Lx(r[1])+'</div><b class="'+(on?'g':'')+'">'+Lx(on?'On':'Off')+'</b></div>'}).join(''))}
 function hvTog(k){S.hh=S.hh||{};S.hh[k]=hv(k)?1:0;save();hvSheet()}
 /* ===== end upgrade 5 ===== */
@@ -656,10 +733,97 @@ function bkInit(){try{history.replaceState({b:1},'');bkArm();window.addEventList
  if(document.querySelector('.lk')){bkArm();return}
  var sh=document.getElementById('sh');
  if(sh&&sh.style.display=='flex'){cl();bkArm();return}
+ if(tab=='tk'||tab=='hl'){tab='more';R();bkArm();return}
  if(tab!='home'){tab='home';R();bkArm();return}
  if(BKX){return}
  BKX=1;toast(Lx('Press back again to exit'));setTimeout(function(){BKX=0;bkArm()},2000)})}catch(e){}}
 /* ===== end upgrade 6 ===== */
+/* ===== v-upgrade 7: Tickets + Health records ===== */
+var TKK={flight:['✈️','Flight'],bus:['🚌','Bus'],train:['🚆','Train'],movie:['🎬','Movie'],event:['🎟️','Event']};
+var HM=[],HLF='all';
+function L3(en,hi,gu){return S.lang=='hi'?hi:S.lang=='gu'?gu:en}
+function hkInit(){try{Object.assign(IC,{
+ bus:'<rect x="5" y="4" width="14" height="14" rx="3"/><path d="M5 12h14"/><path class="a" d="M8 18v2M16 18v2"/>',
+ train:'<rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 11h12M9 20l2-3M15 20l-2-3"/><circle class="a" cx="9.5" cy="14" r=".8"/><circle class="a" cx="14.5" cy="14" r=".8"/>',
+ ticket:'<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path class="a" d="M14 7v10"/>',
+ steth:'<path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v2a4 4 0 0 0 8 0v-1"/><circle class="a" cx="18" cy="12" r="2"/>',
+ pill:'<rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path class="a" d="M9.2 8.6l5.6 5.6"/>',
+ flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path class="a" d="M8 15h8"/>',
+ clip:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path class="a" d="M9 12h6M9 16h4"/>'});
+ [['🚌','bus'],['🚆','train'],['🎟️','ticket'],['🎫','ticket'],['🩺','steth'],['💊','pill'],['🧪','flask'],['📋','clip']].forEach(function(p){EM[p[0]]=p[1]})}catch(e){}}
+function dFmt(d){if(!d)return '';try{return new Date(d+'T12:00:00').toLocaleDateString(S.lang=='hi'?'hi-IN':S.lang=='gu'?'gu-IN':'en-IN',{day:'numeric',month:'short',year:'numeric'})}catch(e){return d}}
+function daysTo(d){return Math.round((new Date(d+'T00:00:00')-new Date(lt()+'T00:00:00'))/864e5)}
+function addD(d,n){var x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}
+function whenTxt(dd){return dd==0?Lx('Today'):dd==1?Lx('Tomorrow'):dd>1?L3('In '+dd+' days',dd+' दिन में',dd+' દિવસમાં'):''}
+function delI(k){try{var o=getI();delete o[k];localStorage.setItem('w2i',JSON.stringify(o))}catch(e){}}
+function pickImgB(el){var fl=el.files[0];if(!fl)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);PI=c.toDataURL('image/jpeg',.55);$('#pv').innerHTML='<img src="'+PI+'" style="width:100%;border-radius:12px;margin-top:6px">'};im.src=r.result};r.readAsDataURL(fl)}
+function photoBox(key){var cur=key?imgOf(key):'';return '<label class="pb gh" style="display:block;text-align:center">📷 '+(cur?Lx('Change photo'):Lx('Add photo'))+'<input type="file" accept="image/*" style="display:none" onchange="pickImgB(this)"></label><div id="pv">'+(cur?'<img src="'+cur+'" style="width:100%;border-radius:12px;margin-top:6px">':'')+'</div>'+(cur?'<button class="pb gh" onclick="delI(\''+key+'\');$(\'#pv\').innerHTML=\'\';this.remove()">'+Lx('Remove photo')+'</button>':'')}
+function hkMeter(){var u=(localStorage.getItem('w2')||'').length+(localStorage.getItem('w2i')||'').length,p=Math.round(u/5e6*100);return '<small style="display:block;margin-top:14px;color:'+(p>80?'var(--r,#F6465D)':'inherit')+'">📦 '+Lx('Storage used')+': '+(u/1e6).toFixed(1)+' MB / ~5 MB ('+p+'%)'+(p>80?' — '+Lx('Storage almost full — back up and remove old photos'):'')+'</small>'}
+function hkExp(a,cat,note,pp){var l=S.tx.find(function(t){return !t.tp&&!t.x&&t.acc&&S.acc.some(function(z){return z.id==t.acc})});var o={id:Date.now()+Math.floor(Math.random()*900),type:'e',a:+a,cat:cat,acc:l?l.acc:S.acc[0].id,pp:pp||0,pf:'auto',note:note,date:lt()};fdTake(o);S.tx.push(o);txSort();return o.id}
+function pnm(id){if(!id)return Lx('Me');var p=S.pp.find(function(x){return x.id==id});return p?p.n:Lx('Me')}
+function pSel(idn,cur){return '<select id="'+idn+'"><option value="0">👤 '+Lx('Me')+'</option>'+S.pp.map(function(p){return '<option value="'+p.id+'"'+(p.id==cur?' selected':'')+'>'+esc(p.i||'🙂')+' '+esc(p.n)+'</option>'}).join('')+'</select>'}
+function chk(id,txt,on){return '<label style="display:flex;align-items:center;gap:10px;margin:10px 0"><input type="checkbox" id="'+id+'"'+(on?' checked':'')+' style="width:auto;margin:0"><span>'+txt+'</span></label>'}
+/* ---------- Tickets ---------- */
+function tkCmp(a,b){return (a.dt+(a.tm||'')).localeCompare(b.dt+(b.tm||''))}
+function tkRow(x){var k=TKK[x.k]||TKK.event,two=(x.k=='flight'||x.k=='bus'||x.k=='train'),route=two?((x.fr||'')+(x.to?' → '+x.to:'')):(x.fr||''),w=whenTxt(daysTo(x.dt));
+ return '<div class="li" onclick="tkForm('+x.id+')"><span class="ic">'+k[0]+'</span><div>'+esc(x.t||Lx(k[1]))+'<small>'+esc(route)+(route?' · ':'')+dFmt(x.dt)+(x.tm?' '+x.tm:'')+(w?' · '+w:'')+'</small></div><b>'+(x.amt?f(x.amt):'')+'</b></div>'}
+function TK(){var t=lt(),all=(S.tk||[]).slice(),up=all.filter(function(x){return x.dt>=t}).sort(tkCmp),pa=all.filter(function(x){return x.dt<t}).sort(function(a,b){return tkCmp(b,a)});
+ return '<h1>🎫 '+Lx('Tickets')+'</h1><button class="pb" onclick="tkForm(0)">+ '+Lx('Add ticket')+'</button><h2>'+Lx('Upcoming')+'</h2><div class="card">'+(up.map(tkRow).join('')||'<div class="empty">'+Lx('No upcoming tickets')+'</div>')+'</div><h2>'+Lx('Past')+'</h2><div class="card">'+(pa.map(tkRow).join('')||'<div class="empty">—</div>')+'</div>'+hkMeter()}
+function TKC(){var t=lt(),n=(S.tk||[]).filter(function(x){return x.dt>=t&&daysTo(x.dt)<=14}).sort(tkCmp)[0];if(!n)return '';var k=TKK[n.k]||TKK.event;
+ return '<div class="card" style="margin-top:12px" onclick="tab=\'tk\';R()"><small>🎫 '+Lx('Next ticket')+'</small><br><b>'+k[0]+' '+esc(n.t||Lx(k[1]))+'</b><br><small>'+esc(((n.k=='movie'||n.k=='event')?(n.fr||''):((n.fr||'')+(n.to?' → '+n.to:''))))+' · '+dFmt(n.dt)+(n.tm?' '+n.tm:'')+' · '+whenTxt(daysTo(n.dt))+'</small></div>'}
+function tkSel(k){var two=(k=='flight'||k=='bus'||k=='train'),a=$('#tkto');if(a)a.style.display=two?'':'none';var f1=$('#tkf');if(f1)f1.placeholder=two?Lx('From'):Lx('Place / cinema')}
+function tkForm(id){var x=(S.tk||[]).find(function(y){return y.id==id})||{k:'flight',t:'',fr:'',to:'',dt:lt(),tm:'',seat:'',pnr:'',amt:'',note:'',rm:1};PI='';
+ sheet('<h3>🎫 '+(id?Lx('Edit ticket'):Lx('New ticket'))+'</h3><select id="tkk" onchange="tkSel(this.value)">'+Object.keys(TKK).map(function(k){return '<option value="'+k+'"'+(k==x.k?' selected':'')+'>'+TKK[k][0]+' '+Lx(TKK[k][1])+'</option>'}).join('')+'</select><input id="tkt" placeholder="'+esc(Lx('Title (e.g. IndiGo 6E-123)'))+'" value="'+esc(x.t)+'"><input id="tkf" placeholder="'+esc(Lx('From'))+'" value="'+esc(x.fr)+'"><input id="tkto" placeholder="'+esc(Lx('To'))+'" value="'+esc(x.to)+'"><small>'+Lx('Date')+'</small><input id="tkd" type="date" value="'+x.dt+'"><small>'+Lx('Time')+'</small><input id="tkm" type="time" value="'+(x.tm||'')+'"><input id="tks" placeholder="'+esc(Lx('Seat / Coach / Gate'))+'" value="'+esc(x.seat)+'"><input id="tkp" placeholder="'+esc(Lx('PNR / Booking ID'))+'" value="'+esc(x.pnr)+'"><input id="tka" type="number" inputmode="decimal" placeholder="'+esc(Lx('Amount'))+'" value="'+(x.amt||'')+'"><input id="tkn" placeholder="'+esc(Lx('Note'))+'" value="'+esc(x.note)+'">'+photoBox(id?'tk'+id:'')+chk('tkr',Lx('Remind me (day before and 2 hours before)'),x.rm!==0)+(id?(x.ex?'<small>✓ '+Lx('Expense added')+'</small>':''):chk('tke',Lx('Also add as expense'),false))+'<button class="pb" onclick="tkS('+(id||0)+')">'+Lx('Save')+'</button>'+(id?'<button class="pb dg" onclick="tkDel('+id+')">'+Lx('Delete')+'</button>':''));tkSel(x.k)}
+function tkS(id){var old=(S.tk||[]).find(function(y){return y.id==id}),k=$('#tkk').value,two=(k=='flight'||k=='bus'||k=='train');if(!$('#tkd').value){$('#tkd').focus();return}
+ var o={id:id||Date.now(),k:k,t:$('#tkt').value.trim(),fr:$('#tkf').value.trim(),to:two?$('#tkto').value.trim():'',dt:$('#tkd').value,tm:$('#tkm').value,seat:$('#tks').value.trim(),pnr:$('#tkp').value.trim(),amt:+$('#tka').value||0,note:$('#tkn').value.trim(),rm:$('#tkr').checked?1:0};
+ if(old&&old.ex)o.ex=old.ex;
+ var ke=$('#tke');if(!id&&ke&&ke.checked&&o.amt>0)o.ex=hkExp(o.amt,(k=='movie'||k=='event')?'Fun':'Travel','🎫 '+(o.t||Lx(TKK[k][1])),0);
+ if(PI)setI('tk'+o.id,PI);S.tk=(S.tk||[]).filter(function(y){return y.id!=o.id});S.tk.push(o);cl();save();remind()}
+function tkDel(id){S.tk=(S.tk||[]).filter(function(y){return y.id!=id});delI('tk'+id);cl();save();remind()}
+/* ---------- Health ---------- */
+function hlOk(x){return HLF=='all'||(x.pp||0)==+HLF}
+function medActive(v,m,d){return (m.dy||0)>0&&d>=v.dt&&d<=addD(v.dt,(m.dy||1)-1)}
+function medTimes(m){return (m.t||[]).slice().sort()}
+function HL(){var t=lt(),vs=(S.hl.vs||[]).filter(hlOk).sort(function(a,b){return b.dt.localeCompare(a.dt)}),lb=(S.hl.lb||[]).filter(hlOk).sort(function(a,b){return b.dt.localeCompare(a.dt)}),meds=[],nv=[];
+ vs.forEach(function(v){(v.ms||[]).forEach(function(m){if(medActive(v,m,t))meds.push({v:v,m:m})});if(v.nx&&v.nx>=t)nv.push(v)});nv.sort(function(a,b){return a.nx.localeCompare(b.nx)});
+ var fo={before:Lx('Before food'),after:Lx('After food'),'':''};
+ return '<h1>🩺 '+Lx('Health')+'</h1><select onchange="HLF=this.value;R()"><option value="all">'+Lx('Everyone')+'</option><option value="0"'+(HLF=='0'?' selected':'')+'>👤 '+Lx('Me')+'</option>'+S.pp.map(function(p){return '<option value="'+p.id+'"'+(HLF==p.id?' selected':'')+'>'+esc(p.i||'🙂')+' '+esc(p.n)+'</option>'}).join('')+'</select><div class="row2"><button class="pb" onclick="hvForm(0)">🩺 '+Lx('Doctor visit')+'</button><button class="pb" onclick="hlForm(0)">🧪 '+Lx('Lab report')+'</button></div>'
+ +'<h2>'+Lx('Medicines now')+'</h2><div class="card">'+(meds.map(function(r){var day=daysTo(t)-daysTo(r.v.dt)+1;return '<div class="li"><span class="ic">💊</span><div>'+esc(r.m.n)+'<small>'+esc(r.m.d||'')+(r.m.d?' · ':'')+medTimes(r.m).join(', ')+(fo[r.m.fo||'']?' · '+fo[r.m.fo||'']:'')+' · '+L3('Day '+day+' of '+r.m.dy,'दिन '+day+' / '+r.m.dy,'દિવસ '+day+' / '+r.m.dy)+'</small></div><b>'+esc(pnm(r.v.pp))+'</b></div>'}).join('')||'<div class="empty">'+Lx('No medicines right now')+'</div>')+'</div>'
+ +(nv.length?'<h2>'+Lx('Next visits')+'</h2><div class="card">'+nv.slice(0,3).map(function(v){return '<div class="li" onclick="hvForm('+v.id+')"><span class="ic">🩺</span><div>'+esc(v.dr||Lx('Doctor visit'))+'<small>'+dFmt(v.nx)+' · '+whenTxt(daysTo(v.nx))+'</small></div><b>'+esc(pnm(v.pp))+'</b></div>'}).join('')+'</div>':'')
+ +'<h2>'+Lx('Doctor visits')+'</h2><div class="card">'+(vs.map(function(v){return '<div class="li" onclick="hvForm('+v.id+')"><span class="ic">🩺</span><div>'+esc(v.dr||Lx('Doctor visit'))+'<small>'+esc(v.dx||'')+(v.dx?' · ':'')+dFmt(v.dt)+' · '+esc(pnm(v.pp))+'</small></div><b>'+(v.amt?f(v.amt):'')+'</b></div>'}).join('')||'<div class="empty">'+Lx('Nothing saved yet')+'</div>')+'</div>'
+ +'<h2>'+Lx('Lab reports')+'</h2><div class="card">'+(lb.map(function(l){return '<div class="li" onclick="hlForm('+l.id+')"><span class="ic">🧪</span><div>'+esc(l.n||Lx('Lab report'))+'<small>'+esc(l.lab||'')+(l.lab?' · ':'')+dFmt(l.dt)+' · '+esc(pnm(l.pp))+'</small></div><b>'+(l.amt?f(l.amt):'')+'</b></div>'}).join('')||'<div class="empty">'+Lx('Nothing saved yet')+'</div>')+'</div>'+hkMeter()}
+function HLC(){var t=lt(),n=0,nx=null;(S.hl.vs||[]).forEach(function(v){(v.ms||[]).forEach(function(m){if(medActive(v,m,t))n+=(m.t||[]).length});if(v.nx&&v.nx>=t&&daysTo(v.nx)<=7&&(!nx||v.nx<nx.nx))nx=v});
+ if(!n&&!nx)return '';return '<div class="card" style="margin-top:12px" onclick="tab=\'hl\';R()"><b>🩺 '+Lx('Health')+'</b>'+(n?'<br><small>💊 '+Lx('Medicine doses today')+': '+n+'</small>':'')+(nx?'<br><small>'+Lx('Next visits')+': '+esc(nx.dr||'')+' · '+dFmt(nx.nx)+' · '+whenTxt(daysTo(nx.nx))+'</small>':'')+'</div>'}
+function hmR(){var el=$('#hvm');if(!el)return;var T=[['08:00','Morning'],['14:00','Afternoon'],['21:00','Night']];
+ el.innerHTML=HM.map(function(m,i){return '<div class="card" style="margin-top:8px"><input placeholder="'+esc(Lx('Medicine name'))+'" value="'+esc(m.n)+'" oninput="HM['+i+'].n=this.value"><input placeholder="'+esc(Lx('Dose (e.g. 1 tablet)'))+'" value="'+esc(m.d)+'" oninput="HM['+i+'].d=this.value"><div>'+T.map(function(p){var on=(m.t||[]).indexOf(p[0])>=0;return '<span onclick="hmT('+i+',\''+p[0]+'\')" style="display:inline-block;padding:8px 12px;border-radius:10px;margin:4px 6px 0 0;background:'+(on?'var(--y,#FCD535)':'var(--c2,#2B3139)')+';color:'+(on?'#181A20':'inherit')+'">'+Lx(p[1])+'</span>'}).join('')+'</div><small>'+Lx('Custom time')+'</small><input type="time" value="'+((m.t||[]).filter(function(z){return z!='08:00'&&z!='14:00'&&z!='21:00'})[0]||'')+'" onchange="hmC('+i+',this.value)"><input type="number" inputmode="numeric" placeholder="'+esc(Lx('Number of days'))+'" value="'+(m.dy||'')+'" oninput="HM['+i+'].dy=+this.value||0"><select onchange="HM['+i+'].fo=this.value"><option value="">'+Lx('Any time')+'</option><option value="before"'+(m.fo=='before'?' selected':'')+'>'+Lx('Before food')+'</option><option value="after"'+(m.fo=='after'?' selected':'')+'>'+Lx('After food')+'</option></select><button class="pb dg" onclick="HM.splice('+i+',1);hmR()">'+Lx('Remove')+'</button></div>'}).join('')}
+function hmT(i,t){var a=HM[i].t||(HM[i].t=[]),k=a.indexOf(t);if(k>=0)a.splice(k,1);else a.push(t);hmR()}
+function hmC(i,v){var a=(HM[i].t||[]).filter(function(z){return z=='08:00'||z=='14:00'||z=='21:00'});if(v)a.push(v);HM[i].t=a}
+function hvForm(id){var x=(S.hl.vs||[]).find(function(y){return y.id==id})||{pp:0,dr:'',hs:'',dt:lt(),dx:'',ms:[],nx:'',amt:'',note:'',rm:1};PI='';HM=JSON.parse(JSON.stringify(x.ms||[]));
+ sheet('<h3>🩺 '+(id?Lx('Edit visit'):Lx('Add doctor visit'))+'</h3><small>'+Lx('For')+'</small>'+pSel('hvp',x.pp)+'<input id="hvd" placeholder="'+esc(Lx('Doctor name'))+'" value="'+esc(x.dr)+'"><input id="hvh" placeholder="'+esc(Lx('Hospital / clinic'))+'" value="'+esc(x.hs)+'"><small>'+Lx('Date')+'</small><input id="hvt" type="date" value="'+x.dt+'"><textarea id="hvx" rows="2" placeholder="'+esc(Lx('Diagnosis / problem'))+'">'+esc(x.dx)+'</textarea><h3 style="margin-top:12px">💊 '+Lx('Medicines')+'</h3><div id="hvm"></div><button class="pb gh" onclick="HM.push({n:\'\',d:\'\',t:[\'08:00\'],dy:5,fo:\'\'});hmR()">+ '+Lx('Add medicine')+'</button><small>'+Lx('Next visit date')+'</small><input id="hvn" type="date" value="'+(x.nx||'')+'"><input id="hva" type="number" inputmode="decimal" placeholder="'+esc(Lx('Doctor fee / cost'))+'" value="'+(x.amt||'')+'"><input id="hvo" placeholder="'+esc(Lx('Note'))+'" value="'+esc(x.note)+'">'+photoBox(id?'hv'+id:'')+chk('hvr',Lx('Remind me about medicines and next visit'),x.rm!==0)+(id?(x.ex?'<small>✓ '+Lx('Expense added')+'</small>':''):chk('hve',Lx('Also add as expense'),false))+'<button class="pb" onclick="hvS('+(id||0)+')">'+Lx('Save')+'</button>'+(id?'<button class="pb dg" onclick="hvDel('+id+')">'+Lx('Delete')+'</button>':''));hmR()}
+function hvS(id){var old=(S.hl.vs||[]).find(function(y){return y.id==id});if(!$('#hvt').value){$('#hvt').focus();return}
+ var o={id:id||Date.now(),pp:+$('#hvp').value||0,dr:$('#hvd').value.trim(),hs:$('#hvh').value.trim(),dt:$('#hvt').value,dx:$('#hvx').value.trim(),ms:HM.filter(function(m){return m.n&&m.n.trim()}).map(function(m){return {n:m.n.trim(),d:(m.d||'').trim(),t:(m.t||[]).slice(),dy:m.dy||0,fo:m.fo||''}}),nx:$('#hvn').value,amt:+$('#hva').value||0,note:$('#hvo').value.trim(),rm:$('#hvr').checked?1:0};
+ if(old&&old.ex)o.ex=old.ex;var he=$('#hve');if(!id&&he&&he.checked&&o.amt>0)o.ex=hkExp(o.amt,'Hospital','🩺 '+(o.dr||Lx('Doctor visit')),o.pp);
+ if(PI)setI('hv'+o.id,PI);S.hl.vs=(S.hl.vs||[]).filter(function(y){return y.id!=o.id});S.hl.vs.push(o);cl();save();remind()}
+function hvDel(id){S.hl.vs=(S.hl.vs||[]).filter(function(y){return y.id!=id});delI('hv'+id);cl();save();remind()}
+function hlForm(id){var x=(S.hl.lb||[]).find(function(y){return y.id==id})||{pp:0,n:'',dt:lt(),lab:'',res:'',amt:''};PI='';
+ sheet('<h3>🧪 '+(id?Lx('Edit lab report'):Lx('Add lab report'))+'</h3><small>'+Lx('For')+'</small>'+pSel('hlp',x.pp)+'<input id="hln" placeholder="'+esc(Lx('Test name (e.g. Blood sugar)'))+'" value="'+esc(x.n)+'"><input id="hll" placeholder="'+esc(Lx('Lab name'))+'" value="'+esc(x.lab)+'"><small>'+Lx('Date')+'</small><input id="hld" type="date" value="'+x.dt+'"><textarea id="hlr" rows="3" placeholder="'+esc(Lx('Result / notes'))+'">'+esc(x.res)+'</textarea><input id="hla" type="number" inputmode="decimal" placeholder="'+esc(Lx('Doctor fee / cost'))+'" value="'+(x.amt||'')+'">'+photoBox(id?'hl'+id:'')+(id?(x.ex?'<small>✓ '+Lx('Expense added')+'</small>':''):chk('hle',Lx('Also add as expense'),false))+'<button class="pb" onclick="hlS('+(id||0)+')">'+Lx('Save')+'</button>'+(id?'<button class="pb dg" onclick="hlDel('+id+')">'+Lx('Delete')+'</button>':''))}
+function hlS(id){var old=(S.hl.lb||[]).find(function(y){return y.id==id});if(!$('#hld').value){$('#hld').focus();return}
+ var o={id:id||Date.now(),pp:+$('#hlp').value||0,n:$('#hln').value.trim(),lab:$('#hll').value.trim(),dt:$('#hld').value,res:$('#hlr').value.trim(),amt:+$('#hla').value||0};
+ if(old&&old.ex)o.ex=old.ex;var le=$('#hle');if(!id&&le&&le.checked&&o.amt>0)o.ex=hkExp(o.amt,'Hospital','🧪 '+(o.n||Lx('Lab report')),o.pp);
+ if(PI)setI('hl'+o.id,PI);S.hl.lb=(S.hl.lb||[]).filter(function(y){return y.id!=o.id});S.hl.lb.push(o);cl();save()}
+function hlDel(id){S.hl.lb=(S.hl.lb||[]).filter(function(y){return y.id!=id});delI('hl'+id);cl();save()}
+/* ---------- Reminders ---------- */
+function hkHas(){return (S.tk&&S.tk.length)||(S.hl&&S.hl.vs&&S.hl.vs.length)}
+function hkNotes(){var n=[],now=new Date(),t=lt();try{
+ (S.tk||[]).forEach(function(x,i){if(!x.rm||x.dt<t)return;var a=new Date(addD(x.dt,-1)+'T09:00:00'),b=new Date(x.dt+'T'+(x.tm||'09:00')+':00');b=x.tm?new Date(b.getTime()-72e5):new Date(x.dt+'T07:00:00');var nm=x.t||(TKK[x.k]||TKK.event)[1];
+  if(a>now)n.push({id:5000+i*2,title:'🎫 '+L3('Tomorrow: ','कल: ','આવતીકાલે: ')+nm,body:(x.fr||'')+(x.to?' → '+x.to:'')+(x.tm?' · '+x.tm:''),schedule:{at:a,allowWhileIdle:true}});
+  if(b>now)n.push({id:5001+i*2,title:'🎫 '+nm,body:L3('Starts soon','जल्द शुरू','જલ્દી શરૂ')+(x.tm?' · '+x.tm:''),schedule:{at:b,allowWhileIdle:true}})});
+ var c=0;(S.hl.vs||[]).forEach(function(v,i){if(!v.rm)return;
+  if(v.nx&&v.nx>=t){var a=new Date(addD(v.nx,-1)+'T09:00:00');if(a>now)n.push({id:7000+i,title:'🩺 '+L3('Doctor visit tomorrow','कल डॉक्टर विज़िट','આવતીકાલે ડૉક્ટર વિઝિટ'),body:(v.dr||'')+' · '+pnm(v.pp),schedule:{at:a,allowWhileIdle:true}})}
+  (v.ms||[]).forEach(function(m){for(var d=0;d<3;d++){var ds=addD(t,d);if(!medActive(v,m,ds))continue;(m.t||[]).forEach(function(tm){var at=new Date(ds+'T'+tm+':00');if(at>now&&c<120){c++;n.push({id:10000+c,title:'💊 '+m.n,body:(m.d||'')+(m.fo=='before'?' · '+L3('Before food','खाने से पहले','જમતા પહેલાં'):m.fo=='after'?' · '+L3('After food','खाने के बाद','જમ્યા પછી'):'')+' · '+pnm(v.pp),schedule:{at:at,allowWhileIdle:true}})}})}})})}catch(e){}
+ return n}
+function bkData(){var im=getI();return JSON.stringify(Object.keys(im).length?Object.assign({},S,{_img:im}):S)}
+/* ===== end upgrade 7 ===== */
 const svi=(k,s)=>`<svg class="ico${s?' s':''}" viewBox="0 0 24 24">${IC[k]}</svg>`;
 function icons(){document.querySelectorAll('.ic,nav button span').forEach(e=>{if(e.firstElementChild)return;const k=EM[e.textContent.trim()];if(k)e.innerHTML=svi(k)});document.querySelectorAll('h1,h2,h3,.chip,.hr div,.pb').forEach(e=>{const n=e.firstChild;if(!n||n.nodeType!=3)return;const m=n.nodeValue.match(/^\s*(\S+)\s+([\s\S]*)$/),k=m&&EM[m[1]];if(k){const w=document.createElement('span');w.innerHTML=svi(k,1);n.nodeValue=m[2];e.insertBefore(w.firstChild,n)}})}
 const mvSp=()=>S.mv.reduce((s,m)=>s+(m.to=='sp'?m.a:0)-(m.from=='sp'?m.a:0),0);
@@ -685,5 +849,5 @@ function qadd(o){fdTake(o);S.tx.push(o);S.tx.sort((x,y)=>y.date.localeCompare(x.
 function qsave(){const a=+QA;if(!(a>0))return;qadd({id:Date.now(),type:'e',a,cat:qc(),acc:+$('#qk').value,note:$('#qn2').value,date:lt(),pp:0,pf:'auto'})}
 function qfav(id){const x=S.fav.find(y=>y.id==id);qadd({id:Date.now(),type:'e',a:x.a,cat:x.c,acc:x.acc,note:x.n,date:lt(),pp:0,pf:'auto'})}
 function qfs(){const a=+QA;if(!(a>0))return;const c=qc();S.fav.push({id:Date.now(),n:$('#qn2').value.trim()||c,a,c,acc:+$('#qk').value});save();qa();toast('Favorite saved',1)}
-runRec();stepUp();R();lock();remind();bkInit();
+hkInit();runRec();stepUp();R();lock();remind();bkInit();
 </script></body></html>
