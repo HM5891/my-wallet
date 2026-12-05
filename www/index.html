@@ -43,7 +43,7 @@ input,select,textarea{width:100%;padding:13px;margin:6px 0;background:var(--c2);
 <script>
 const D={e:[['Food','🍽️'],['Groceries','🛒'],['Travel','✈️'],['Fuel','⛽'],['Hospital','🏥'],['Shopping','🛍️'],['Bills','💡'],['Rent','🏠'],['Education','🎓'],['Fun','🎬'],['Gifts','🎁'],['EMI/Loan','💳'],['Other','📦']],i:[['Salary','💰'],['Business','💼'],['Rental','🏘️'],['Interest','📈'],['Gift','🎉'],['Other','📦']]};
 const P=['#FCD535','#0ECB81','#5B9DFF','#F6465D','#B17CFF','#FF9F43','#2DD4BF','#F472B6','#A3E635','#848E9C'];
-const DEF=()=>({tx:[],acc:[{id:1,n:'Cash',i:'💵',o:0},{id:2,n:'Bank',i:'🏦',o:0},{id:3,n:'UPI',i:'📱',o:0}],bud:{},goals:[],cx:[],cur:'₹',th:'dark',pin:'',plan:{inc:0,fix:0,pct:20},sd:{},ud:[],rec:[],bio:false,nw:[],nwh:{},cc:[],wk:[],wu:10,dr:false,lang:'en',roll:false,pp:[],tgt:{},pause:{},rc:{},up:0,sp:{on:true,min:1000,rows:[{id:1,n:'Savings & goals',i:'🏦',pct:15},{id:2,n:'Emergency',i:'🚨',pct:10},{id:3,n:'Hospital',i:'🏥',pct:5},{id:4,n:'Travel',i:'✈️',pct:5},{id:5,n:'Family & gifts',i:'🎁',pct:10}]},spl:{},mv:[],fav:[],lastBk:'',bkSn:''});
+const DEF=()=>({tx:[],acc:[{id:1,n:'Cash',i:'💵',o:0},{id:2,n:'Bank',i:'🏦',o:0},{id:3,n:'UPI',i:'📱',o:0}],bud:{},goals:[],cx:[],cur:'₹',th:'dark',pin:'',plan:{inc:0,fix:0,pct:20},sd:{},ud:[],rec:[],bio:false,nw:[],nwh:{},cc:[],wk:[],wu:10,dr:false,lang:'en',roll:false,pp:[],tgt:{},pause:{},rc:{},up:0,sp:{on:true,min:1000,rows:[{id:1,n:'Savings & goals',i:'🏦',pct:15},{id:2,n:'Emergency',i:'🚨',pct:10},{id:3,n:'Hospital',i:'🏥',pct:5},{id:4,n:'Travel',i:'✈️',pct:5},{id:5,n:'Family & gifts',i:'🎁',pct:10}]},spl:{},mv:[],fav:[],lastBk:'',bkSn:'',msDone:'',sms:false,smsLast:0,smsSeen:[],smsPend:[]});
 let S;try{S=Object.assign(DEF(),JSON.parse(localStorage.getItem('w2')||'null')||{tx:JSON.parse(localStorage.getItem('tx')||'[]')})}catch(e){S=DEF()}
 const $=q=>document.querySelector(q),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const f=n=>(n<0?'-':'')+S.cur+Math.round(Math.abs(n)).toLocaleString('en-IN');
@@ -65,7 +65,7 @@ const mnav=()=>`<div class="mn"><button onclick="sm(-1)">‹</button><b>${mn(M)}
 function R0(){document.body.className=S.th=='light'?'light':'';$('#v').innerHTML={home:H,bk:BK,sp:SPG,rc:RC,pp:PP,pd:PD,nw:NW,cc:CC,ch:CH,ud:UD,yr:Yr,co:CO,tx:X,bud:B,rep:Rp,more:Mo}[tab]();document.querySelectorAll('nav button').forEach(b=>b.className=b.dataset.t==tab?'on':'')}
 function H(){const cm=CK(lt()),m=inM(cm),e=sum(ex(m)),i=sum(inc(m)),tot=S.acc.reduce((s,a)=>s+bal(a),0),tdy=sum(ex(S.tx.filter(t=>t.date==lt()))),rate=i>0?Math.round((i-e)/i*100):0,bu=S.bud._;
 return `<h1>👋 My Wallet</h1><div class="hero"><small>Total balance</small><div class="big">${f(tot)}</div><div class="hr"><div>⬇️ Income<b>${f(i)}</b></div><div>⬆️ Spent<b>${f(e)}</b></div><div>💎 Saved<b>${rate}%</b></div></div></div>
-${QT()}${QI()}${BKC()}${SP()}${AL()}${DS()}${CM()}<h2>Accounts <a onclick="addMoney()">+ Add money</a></h2><div class="chips">${S.acc.map(a=>`<div class="chip">${a.i} ${esc(a.n)}<b>${f(bal(a))}</b></div>`).join('')}</div>
+${QT()}${QI()}${SMC()}${MSC()}${BKC()}${SP()}${AL()}${DS()}${CM()}<h2>Accounts <a onclick="addMoney()">+ Add money</a></h2><div class="chips">${S.acc.map(a=>`<div class="chip">${a.i} ${esc(a.n)}<b>${f(bal(a))}</b></div>`).join('')}</div>
 <div class="row2" style="margin-top:12px"><div class="card"><small>Spent today</small><br><b style="font-size:20px">${f(tdy)}</b></div><div class="card"><small>${bu?'Budget left':'This month'}</small><br><b style="font-size:20px" class="${bu&&e>bu?'r':''}">${f(bu?bu-e:e)}</b></div></div>
 ${bu&&e>bu*.8?`<div class="card" style="border-color:var(--r)">⚠️ You've used ${Math.round(e/bu*100)}% of your monthly budget</div>`:''}
 <h2>Top spending <a onclick="tab='rep';R()">Reports</a></h2><div class="card">${byCat(m).slice(0,4).map(([c,v],k)=>`<div class="li"><span class="ic">${ic(c)}</span><div>${esc(c)}<div class="bar"><i style="width:${v/e*100}%;background:${P[k]}"></i></div></div><b>${f(v)}</b></div>`).join('')||'<div class="empty">No spending yet this month</div>'}</div>
@@ -93,9 +93,9 @@ ${MX()}<h2>Settings</h2><div class="card"><div class="li" onclick="S.th=S.th=='d
 <div class="li" onclick="exForm()"><span class="ic">📤</span><div>Export reports<small>Excel / report file</small></div></div><div class="li" onclick="bioT()"><span class="ic">👆</span><div>Fingerprint unlock<small>${S.bio?'On':'Off'}</small></div></div><div class="li" onclick="langForm()"><span class="ic">🌐</span><div>Language<small>${LN[S.lang||'en']}</small></div></div><div class="li" onclick="S.roll=!S.roll;save()"><span class="ic">♻️</span><div>Budget rollover<small>${S.roll?'On: unused budget carries to next month':'Off'}</small></div></div><div class="li" onclick="bkForm()"><span class="ic">💾</span><div>Backup / restore</div></div>
 <div class="li" onclick="if(confirm('Delete ALL data?')){S=DEF();save()}"><span class="ic">🗑️</span><div class="r">Reset everything</div></div></div>`}
 function sT(ty,c){T=ty;if($('#fpf'))$('#fpf').style.display=ty=='e'?'':'none';$('#bE').className=ty=='e'?'on':'';$('#bI').className=ty=='i'?'on':'';$('#fc').innerHTML=cats(ty).map(([n,i])=>`<option value="${esc(n)}" ${n==c?'selected':''}>${i} ${esc(n)}</option>`).join('')}
-function txForm(id){PI='';const t=S.tx.find(x=>x.id==id)||{type:'e',a:'',cat:'Food',note:'',date:lt(),acc:S.acc[0].id};
-sheet(`<h3>${id?'Edit entry':'New entry'}</h3><div class="tog"><button id="bE" onclick="sT('e')">Expense</button><button id="bI" onclick="sT('i')">Income</button></div><input id="fa" type="number" inputmode="decimal" placeholder="Amount" value="${t.a}"><select id="fc"></select><select id="fac">${S.acc.map(a=>`<option value="${a.id}" ${a.id==(t.acc||1)?'selected':''}>${a.i} ${esc(a.n)}</option>`).join('')}</select><select id="fpf"><option value="auto" ${!t.pf||t.pf=='auto'?'selected':''}>💡 Pay from: Auto (matching fund first)</option><option value="0" ${t.pf=='0'?'selected':''}>Pay from: Spend money only</option>${S.goals.map(g=>`<option value="${g.id}" ${t.pf==g.id?'selected':''}>Pay from: ${esc(g.n)} fund (${f(g.s)})</option>`).join('')}</select><select id="fp"><option value="0">👤 For: Myself / Family</option>${S.pp.map(p=>`<option value="${p.id}" ${p.id==t.pp?'selected':''}>${p.i} ${esc(p.n)}</option>`).join('')}</select><input id="fn" placeholder="Note (use #tags like #trip)" value="${esc(t.note)}"><input id="fd" type="date" value="${t.date}"><label class="pb gh" style="display:block;text-align:center">📷 ${imgOf(id)?'Change':'Add'} receipt<input type="file" accept="image/*" style="display:none" onchange="pickImg(this)"></label><div id="pv">${imgOf(id)?'<img src="'+imgOf(id)+'" style="width:100%;border-radius:12px;margin-top:6px">':''}</div><button class="pb" onclick="stx(${id||0})">Save</button>${id?`<button class="pb dg" onclick="delTx(${id})">Delete</button>`:''}`);sT(t.type,t.cat)}
-function stx(id){const a=parseFloat($('#fa').value);if(!a||a<=0){$('#fa').focus();return}const o={id:id||Date.now(),type:T,a,cat:$('#fc').value,acc:+$('#fac').value,pp:+$('#fp').value||0,pf:$('#fpf').value,note:$('#fn').value,date:$('#fd').value||lt()};const old=S.tx.find(x=>x.id==id);if(old)fdRefund(old);S.tx=S.tx.filter(x=>x.id!=id);fdTake(o);S.tx.push(o);if(PI){setI(o.id,PI);PI=''}afterTx(o);S.tx.sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id);cl();save()}
+function txForm(id){PI='';WK='';const t=S.tx.find(x=>x.id==id)||{type:'e',a:'',cat:'Food',note:'',date:lt(),acc:S.acc[0].id};
+sheet(`<h3>${id?'Edit entry':'New entry'}</h3><div class="tog"><button id="bE" onclick="sT('e')">Expense</button><button id="bI" onclick="sT('i')">Income</button></div><input id="fa" type="number" inputmode="decimal" placeholder="Amount" value="${t.a}"><select id="fc"></select><select id="fac">${S.acc.map(a=>`<option value="${a.id}" ${a.id==(t.acc||1)?'selected':''}>${a.i} ${esc(a.n)}</option>`).join('')}</select><select id="fpf"><option value="auto" ${!t.pf||t.pf=='auto'?'selected':''}>💡 Pay from: Auto (matching fund first)</option><option value="0" ${t.pf=='0'?'selected':''}>Pay from: Spend money only</option>${S.goals.map(g=>`<option value="${g.id}" ${t.pf==g.id?'selected':''}>Pay from: ${esc(g.n)} fund (${f(g.s)})</option>`).join('')}</select><select id="fp"><option value="0">👤 For: Myself / Family</option>${S.pp.map(p=>`<option value="${p.id}" ${p.id==t.pp?'selected':''}>${p.i} ${esc(p.n)}</option>`).join('')}</select><input id="fn" placeholder="Note (use #tags like #trip)" value="${esc(t.note)}"><input id="fd" type="date" value="${t.date}"><label class="pb gh" style="display:block;text-align:center">📷 ${imgOf(id)?'Change':'Add'} receipt<input type="file" accept="image/*" style="display:none" onchange="pickImg(this)"></label><div id="pv">${imgOf(id)?'<img src="'+imgOf(id)+'" style="width:100%;border-radius:12px;margin-top:6px">':''}</div><button class="pb" onclick="stx(${id||0})">Save</button>${id?`<button class="pb gh" onclick="again(${id})">Add again (today)</button>`:''}${id?`<button class="pb dg" onclick="delTx(${id})">Delete</button>`:''}`);sT(t.type,t.cat)}
+function stx(id){const a=parseFloat($('#fa').value);if(!a||a<=0){$('#fa').focus();return}if(!id&&T=='e'){var wc=$('#fc').value,wk=a+'|'+wc,av=oddCheck(wc,a,0);if(av&&WK!=wk){WK=wk;oddMsg(wc,a,av);return}}const o={id:id||Date.now(),type:T,a,cat:$('#fc').value,acc:+$('#fac').value,pp:+$('#fp').value||0,pf:$('#fpf').value,note:$('#fn').value,date:$('#fd').value||lt()};const old=S.tx.find(x=>x.id==id);if(old)fdRefund(old);S.tx=S.tx.filter(x=>x.id!=id);fdTake(o);S.tx.push(o);if(PI){setI(o.id,PI);PI=''}afterTx(o);S.tx.sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id);cl();save()}
 function accForm(id){const a=S.acc.find(x=>x.id==id)||{n:'',i:'💵',o:0};sheet(`<h3>${id?'Edit':'New'} account</h3><input id="an" placeholder="Name (Bank, Card...)" value="${esc(a.n)}"><select id="ai">${['💵','🏦','📱','💳','🪙','👛','🏧'].map(x=>`<option ${x==a.i?'selected':''}>${x}</option>`).join('')}</select><input id="ao" type="number" inputmode="decimal" placeholder="Opening balance" value="${a.o||''}"><button class="pb" onclick="sac(${id||0})">Save</button>${id&&S.acc.length>1&&!S.tx.some(t=>(t.acc||1)==id)?`<button class="pb dg" onclick="S.acc=S.acc.filter(x=>x.id!=${id});cl();save()">Delete</button>`:''}`)}
 function sac(id){const n=$('#an').value.trim();if(!n)return;const o={id:id||Date.now(),n,i:$('#ai').value,o:+$('#ao').value||0};S.acc=S.acc.filter(x=>x.id!=id);S.acc.push(o);S.acc.sort((a,b)=>a.id-b.id);cl();save()}
 function goalForm(id){const g=S.goals.find(x=>x.id==id)||{n:'',t:'',s:0};sheet(`<h3>${id?'Edit':'New'} goal</h3><input id="gn" placeholder="Goal (Bike, Trip...)" value="${esc(g.n)}"><input id="gt" type="number" inputmode="decimal" placeholder="Target amount" value="${g.t}"><input id="gs" type="number" inputmode="decimal" placeholder="Saved so far" value="${g.s||''}"><button class="pb" onclick="sg(${id||0})">Save</button>${id?`<button class="pb dg" onclick="S.goals=S.goals.filter(x=>x.id!=${id});cl();save()">Delete</button>`:''}`)}
@@ -287,7 +287,29 @@ Time to back up your data|अपना डेटा बैकअप करने
 days since last backup|दिन पहले आखिरी बैकअप लिया|દિવસ પહેલાં છેલ્લો બેકઅપ લીધો
 You have never made a backup|आपने अभी तक बैकअप नहीं लिया|તમે હજી સુધી બેકઅપ લીધો નથી
 Back up now|अभी बैकअप लें|હમણાં બેકઅપ લો
-Later|बाद में|પછી`.split('\n').map(l=>{const a=l.split('|');return[a[0],a]}));
+Later|बाद में|પછી
+Last month|पिछला महीना|ગયો મહિનો
+less than the month before|उससे पिछले महीने से कम|તેની પહેલાંના મહિના કરતાં ઓછું
+more than the month before|उससे पिछले महीने से ज़्यादा|તેની પહેલાંના મહિના કરતાં વધુ
+Biggest|सबसे बड़ा|સૌથી મોટો
+Got it|ठीक है|સમજાયું
+Add again (today)|आज फिर जोड़ें|આજે ફરી ઉમેરો
+is much more than your usual|तुम्हारे सामान्य खर्च से बहुत ज़्यादा है|તમારા સામાન્ય ખર્ચ કરતાં ઘણું વધારે છે
+Tap Save again if correct|सही है तो फिर से Save दबाएँ|બરાબર હોય તો ફરી Save દબાવો
+Read bank SMS|बैंक SMS पढ़ें|બેંક SMS વાંચો
+Fill entries from your bank messages. Stays on your phone.|बैंक मैसेज से एंट्री भरें। डेटा फोन में ही रहता है।|બેંક મેસેજમાંથી એન્ટ્રી ભરો. ડેટા ફોનમાં જ રહે છે.
+Turn on|चालू करें|ચાલુ કરો
+bank SMS to review|बैंक SMS देखने बाकी|બેંક SMS જોવાના બાકી
+Scan your bank SMS|अपने बैंक SMS स्कैन करें|તમારા બેંક SMS સ્કેન કરો
+Scan|स्कैन|સ્કેન
+Review|देखें|જુઓ
+Bank SMS|बैंक SMS|બેંક SMS
+Add all expenses|सभी खर्च जोड़ें|બધા ખર્ચ ઉમેરો
+Skip all|सब छोड़ें|બધા છોડો
+Skip|छोड़ें|છોડો
+No new bank SMS|कोई नया बैंक SMS नहीं|કોઈ નવો બેંક SMS નથી
+Allow SMS permission. If blocked: Phone Settings > Apps > My Wallet > ⋮ > Allow restricted settings|SMS अनुमति दें। अगर रुका हो: फोन Settings > Apps > My Wallet > ⋮ > Allow restricted settings|SMS પરવાનગી આપો. અટકે તો: ફોન Settings > Apps > My Wallet > ⋮ > Allow restricted settings
+SMS reading works only in the phone app|SMS पढ़ना सिर्फ फोन ऐप में काम करता है|SMS વાંચવું ફક્ત ફોન એપમાં ચાલે છે`.split('\n').map(l=>{const a=l.split('|');return[a[0],a]}));
 function tr(){const l=S.lang;if(!l||l=='en')return;const i=l=='hi'?1:2,w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),a=[];let n;while(n=w.nextNode())a.push(n);a.forEach(n=>{const t=n.nodeValue.trim(),r=LT[t];if(r&&r[i])n.nodeValue=n.nodeValue.replace(t,r[i])})}
 function R(){R0();tr();icons()}
 
@@ -382,7 +404,7 @@ function qtParse(s){
  var inW=['salary','income','received','credited','bonus','got','refund'];
  var type=(txt.charAt(0)=='+'||words.some(function(w){return inW.indexOf(w)>=0}))?'i':'e';
  note=note.replace(/^\+\s*/,'');
- var EK={food:'Food',tea:'Food',chai:'Food',coffee:'Food',lunch:'Food',dinner:'Food',breakfast:'Food',snack:'Food',snacks:'Food',biryani:'Food',pizza:'Food',juice:'Food',hotel:'Food',restaurant:'Food',
+ var EK={food:'Food',swiggy:'Food',zomato:'Food',tea:'Food',chai:'Food',coffee:'Food',lunch:'Food',dinner:'Food',breakfast:'Food',snack:'Food',snacks:'Food',biryani:'Food',pizza:'Food',juice:'Food',hotel:'Food',restaurant:'Food',
   grocery:'Groceries',groceries:'Groceries',vegetables:'Groceries',veg:'Groceries',milk:'Groceries',fruits:'Groceries',kirana:'Groceries',
   petrol:'Fuel',diesel:'Fuel',fuel:'Fuel',cng:'Fuel',
   bus:'Travel',auto:'Travel',cab:'Travel',uber:'Travel',ola:'Travel',train:'Travel',taxi:'Travel',metro:'Travel',flight:'Travel',ticket:'Travel',
@@ -402,7 +424,7 @@ function qtParse(s){
  var acc=l?l.acc:S.acc[0].id;
  return {type:type,a:a,cat:cat,note:note,acc:acc}
 }
-function qtAdd(){var el=$('#qti');if(!el)return;var p=qtParse(el.value);if(!p){toast(Lx('Type like: tea 20'));return}
+function qtAdd(){var el=$('#qti');if(!el)return;var p=qtParse(el.value);if(!p){toast(Lx('Type like: tea 20'));return}if(p.type=='e'){var wk=p.a+'|'+p.cat,av=oddCheck(p.cat,p.a,0);if(av&&WK!=wk){WK=wk;oddMsg(p.cat,p.a,av);return}}
  var o={id:Date.now(),type:p.type,a:p.a,cat:p.cat,acc:p.acc,pp:0,pf:'auto',note:p.note,date:lt()};
  qadd(o);
  var msg='✓ '+Lx('Added')+' '+f(o.a)+' · '+o.cat;
@@ -414,6 +436,66 @@ function BKC(){if(!S.tx.length)return '';var t=lt();if(S.bkSn&&S.bkSn>t)return '
 function bkLater(){var x=new Date(lt());x.setDate(x.getDate()+2);S.bkSn=x.toISOString().slice(0,10);save()}
 function bkMark(n){if(String(n).indexOf('mywallet-backup')==0){S.lastBk=lt();S.bkSn='';save()}}
 /* ===== end upgrade ===== */
+/* ===== v-upgrade 2: Add again, odd-spending check, last-month card ===== */
+var WK='';
+function topBar(msg){var o=document.getElementById('tb');if(o)o.remove();var d=document.createElement('div');d.id='tb';d.style.cssText='position:fixed;left:14px;right:14px;top:16px;background:#F6465D;color:#fff;padding:12px 14px;border-radius:14px;z-index:200;font-size:14px;box-shadow:0 6px 20px #0006';d.textContent='⚠️ '+msg;d.onclick=function(){d.remove()};document.body.appendChild(d);setTimeout(function(){d.remove()},7000)}
+function oddCheck(cat,a,ex){var l=S.tx.filter(function(t){return t.type=='e'&&!t.x&&t.cat==cat&&t.id!=ex}).slice(0,30).map(function(t){return t.a}).sort(function(x,y){return x-y});if(l.length<5)return 0;var m=l[Math.floor(l.length/2)];return(a>m*3&&a-m>=200)?Math.round(m):0}
+function oddMsg(c,a,av){topBar(f(a)+' '+Lx('is much more than your usual')+' '+c+' (≈'+f(av)+'). '+Lx('Tap Save again if correct'))}
+function again(id){var t=S.tx.find(function(x){return x.id==id});if(!t||t.tr)return;var o=JSON.parse(JSON.stringify(t));o.id=Date.now();o.date=lt();delete o.fa;delete o.fg;qadd(o);
+ var msg='✓ '+Lx('Added')+' '+f(o.a)+' · '+o.cat;
+ if(o.type=='e')undoBar(msg,function(){var c=S.tx.find(function(x){return x.id==o.id});if(c)fdRefund(c);S.tx=S.tx.filter(function(x){return x.id!=o.id});save()});else toast(msg,1)}
+function MSC(){try{var cm=CK(lt()),sd=(S.plan&&S.plan.sd)||1;if(sd<1)sd=1;var st=new Date(cm+'-'+String(sd).padStart(2,'0')),dd=Math.floor((new Date(lt())-st)/864e5);if(!(dd>=0&&dd<7))return '';
+ var x=new Date(cm+'-15');x.setMonth(x.getMonth()-1);var pm=x.toISOString().slice(0,7);if(S.msDone==pm)return '';
+ var l=inM(pm);if(!l.length)return '';
+ var e=sum(ex(l)),i=sum(inc(l)),rate=i>0?Math.round((i-e)/i*100):0,bc=byCat(l)[0];
+ var y=new Date(pm+'-15');y.setMonth(y.getMonth()-1);var e2=sum(ex(inM(y.toISOString().slice(0,7))));
+ var ch='';if(e2>0&&e>=0){var p=Math.round(Math.abs(e-e2)/e2*100);ch='<br><small class="'+(e<=e2?'g':'r')+'">'+(e<=e2?'↓ ':'↑ ')+p+'% '+Lx(e<=e2?'less than the month before':'more than the month before')+'</small>'}
+ return '<div class="card" style="margin-top:12px"><b>📊 '+Lx('Last month')+' · '+mn(pm)+'</b><div class="row2" style="margin-top:8px"><div><small>'+Lx('Spent')+'</small><br><b class="r">'+f(e)+'</b></div><div><small>'+Lx('Saved')+'</small><br><b class="'+(rate>=0?'g':'r')+'">'+rate+'%</b></div></div>'+ch+(bc?'<br><small>'+Lx('Biggest')+': '+esc(bc[0])+' '+f(bc[1])+'</small>':'')+'<button class="pb gh" style="margin-top:8px" onclick="msHide(\''+pm+'\')">'+Lx('Got it')+'</button></div>'}catch(e){return ''}}
+function msHide(pm){S.msDone=pm;save()}
+/* ===== end upgrade 2 ===== */
+/* ===== v-upgrade 3: Bank SMS reader ===== */
+function smsParse(m){
+ var b=String(m.body||'').replace(/\s+/g,' ').trim();if(!b)return null;
+ if(/\b(otp|one time password|verification code|passcode|cvv)\b/i.test(b))return null;
+ if(/\b(will be debited|to be debited|is due|due on|requested|request from|offer|pre-?approved|apply now|click)\b/i.test(b))return null;
+ var dr=b.search(/\b(debited|spent|paid|withdrawn|purchase|sent|payment of|debit)\b/i),cr=b.search(/\b(credited|received|deposited|credit)\b/i);
+ if(dr<0&&cr<0)return null;
+ var type=(cr>=0&&(dr<0||cr<dr))?'i':'e';
+ var re=/(?:rs\.?|inr|₹)\s?([\d,]+(?:\.\d{1,2})?)/gi,mm,a=0;
+ while((mm=re.exec(b))){var pre=b.slice(Math.max(0,mm.index-22),mm.index);if(/bal|limit|avl|available/i.test(pre))continue;a=parseFloat(mm[1].replace(/,/g,''));if(a>0)break;a=0}
+ if(!(a>0))return null;
+ var mer='',mt=type=='e'?b.match(/\b(?:at|to|towards|info[:\-]?)\s+([A-Za-z0-9@&._\*\- ]{2,40}?)(?=\s+(?:on|via|ref|upi|using|avl|bal|if|not|from|\-)\b|[.,;]|$)/i):b.match(/\bfrom\s+([A-Za-z0-9@&._\*\- ]{2,40}?)(?=\s+(?:on|via|ref|upi|using|avl|bal|if|not|\-)\b|[.,;]|$)/i);
+ var vp=b.match(/\bVPA\s+([\w.\-]+)@/i);if(vp)mer=vp[1];else if(mt){mer=mt[1].trim();if(mer.indexOf('@')>0)mer=mer.split('@')[0];if(/^(a\/c|account|your|ac|xx)/i.test(mer))mer=''}
+ mer=mer.slice(0,28);
+ var q=qtParse((type=='i'?'+':'')+mer.replace(/\d+/g,' ')+' '+a)||{cat:'Other',acc:S.acc[0].id};
+ var acc=q.acc;if(/upi/i.test(b)){var u=S.acc.find(function(z){return /upi/i.test(z.n)});if(u)acc=u.id}
+ var d=new Date(m.date),ds=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+ var bank=String(m.address||'').replace(/^[A-Za-z]{2}-/,'');
+ return {k:m.date+':'+b.length+':'+a,type:type,a:a,note:mer||bank,cat:q.cat,acc:acc,date:ds,ts:m.date}
+}
+async function smsScan(){
+ var r;try{r=await P2('SmsReader').read({since:String(S.smsLast||Date.now()-7*864e5)})}catch(e){var s=String(e&&e.message||e);toast(/denied/i.test(s)?Lx('Allow SMS permission. If blocked: Phone Settings > Apps > My Wallet > ⋮ > Allow restricted settings'):Lx('SMS reading works only in the phone app'));return}
+ var list=(r&&r.sms)||[],mx=S.smsLast||0;
+ list.forEach(function(m){if(m.date>mx)mx=m.date;var it=smsParse(m);if(!it)return;if(S.smsSeen.indexOf(it.k)>=0||S.smsPend.some(function(p){return p.k==it.k}))return;it.id=Date.now()*100+S.smsPend.length;S.smsPend.push(it)});
+ S.smsPend.sort(function(x,y){return y.ts-x.ts});S.smsPend=S.smsPend.slice(0,50);
+ S.sms=true;S.smsLast=mx||Date.now();save();
+ if(S.smsPend.length)smsSheet();else toast(Lx('No new bank SMS'),1)
+}
+function smsSheet(){
+ var h='<h3>📩 '+Lx('Bank SMS')+'</h3>';
+ if(!S.smsPend.length){cl();return}
+ h+=S.smsPend.map(function(p){return '<div class="card" style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(p.note||'SMS')+'</b><b class="'+(p.type=='i'?'g':'r')+'">'+(p.type=='i'?'+':'−')+f(p.a)+'</b></div><small>'+p.date+' · '+esc(an(p.acc))+'</small><select id="smc'+p.id+'">'+cats(p.type).map(function(c){return '<option value="'+esc(c[0])+'"'+(c[0]==p.cat?' selected':'')+'>'+c[1]+' '+esc(c[0])+'</option>'}).join('')+'</select><div class="row2"><button class="pb" onclick="smsAdd('+p.id+')">'+Lx('Add')+'</button><button class="pb gh" onclick="smsSkip('+p.id+')">'+Lx('Skip')+'</button></div></div>'}).join('');
+ h+='<div class="row2">'+(S.smsPend.some(function(p){return p.type=='e'})?'<button class="pb" onclick="smsAll()">'+Lx('Add all expenses')+'</button>':'')+'<button class="pb gh" onclick="smsSkipAll()">'+Lx('Skip all')+'</button></div>';
+ sheet(h)
+}
+function smsTake(id,quiet){var p=S.smsPend.find(function(x){return x.id==id});if(!p)return null;var sel=$('#smc'+id),o={id:Date.now()*10+Math.floor(Math.random()*10),type:p.type,a:p.a,cat:sel?sel.value:p.cat,acc:p.acc,pp:0,pf:'auto',note:p.note,date:p.date};
+ fdTake(o);S.tx.push(o);txSort();S.smsPend=S.smsPend.filter(function(x){return x.id!=id});S.smsSeen.push(p.k);S.smsSeen=S.smsSeen.slice(-300);return o}
+function smsAdd(id){var o=smsTake(id);if(!o)return;save();if(o.type=='i'){cl();afterTx(o)}else{smsSheet();toast(Lx('Added')+' '+f(o.a)+' · '+o.cat,1)}}
+function smsAll(){var n=0;S.smsPend.filter(function(p){return p.type=='e'}).forEach(function(p){if(smsTake(p.id))n++});save();toast(Lx('Added')+' '+n,1);smsSheet()}
+function smsSkip(id){var p=S.smsPend.find(function(x){return x.id==id});if(p){S.smsSeen.push(p.k);S.smsSeen=S.smsSeen.slice(-300);S.smsPend=S.smsPend.filter(function(x){return x.id!=id})}save();smsSheet()}
+function smsSkipAll(){S.smsPend.forEach(function(p){S.smsSeen.push(p.k)});S.smsSeen=S.smsSeen.slice(-300);S.smsPend=[];save();cl()}
+function SMC(){var n=S.smsPend.length;return '<div class="card" style="margin-top:12px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><b>📩 '+(S.sms?(n?n+' '+Lx('bank SMS to review'):Lx('Scan your bank SMS')):Lx('Read bank SMS'))+'</b>'+(S.sms?'':'<br><small>'+Lx('Fill entries from your bank messages. Stays on your phone.')+'</small>')+'</div><button class="pb" style="width:auto;margin:0;padding:10px 16px" onclick="'+(n?'smsSheet()':'smsScan()')+'">'+(n?Lx('Review'):(S.sms?Lx('Scan'):Lx('Turn on')))+'</button></div>'+(n?'<button class="pb gh" style="margin-top:8px" onclick="smsScan()">'+Lx('Scan')+'</button>':'')+'</div>'}
+/* ===== end upgrade 3 ===== */
 const svi=(k,s)=>`<svg class="ico${s?' s':''}" viewBox="0 0 24 24">${IC[k]}</svg>`;
 function icons(){document.querySelectorAll('.ic,nav button span').forEach(e=>{if(e.firstElementChild)return;const k=EM[e.textContent.trim()];if(k)e.innerHTML=svi(k)});document.querySelectorAll('h1,h2,h3,.chip,.hr div,.pb').forEach(e=>{const n=e.firstChild;if(!n||n.nodeType!=3)return;const m=n.nodeValue.match(/^\s*(\S+)\s+([\s\S]*)$/),k=m&&EM[m[1]];if(k){const w=document.createElement('span');w.innerHTML=svi(k,1);n.nodeValue=m[2];e.insertBefore(w.firstChild,n)}})}
 const mvSp=()=>S.mv.reduce((s,m)=>s+(m.to=='sp'?m.a:0)-(m.from=='sp'?m.a:0),0);
