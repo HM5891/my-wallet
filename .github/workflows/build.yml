@@ -26,9 +26,6 @@ jobs:
           pip install pillow
           python3 scripts/icons.py
           sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <application#' android/app/src/main/AndroidManifest.xml
-          sed -i 's#<application#<uses-permission android:name="android.permission.READ_SMS"/>\n    <application#' android/app/src/main/AndroidManifest.xml
-          mkdir -p android/app/src/main/java/com/hk/mywallet
-          cp scripts/SmsReaderPlugin.java scripts/MainActivity.java android/app/src/main/java/com/hk/mywallet/
       - name: Fixed signing key + version
         run: |
           mkdir -p ~/.android
