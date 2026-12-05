@@ -43,7 +43,7 @@ input,select,textarea{width:100%;padding:13px;margin:6px 0;background:var(--c2);
 <script>
 const D={e:[['Food','🍽️'],['Groceries','🛒'],['Travel','✈️'],['Fuel','⛽'],['Hospital','🏥'],['Shopping','🛍️'],['Bills','💡'],['Rent','🏠'],['Education','🎓'],['Fun','🎬'],['Gifts','🎁'],['EMI/Loan','💳'],['Other','📦']],i:[['Salary','💰'],['Business','💼'],['Rental','🏘️'],['Interest','📈'],['Gift','🎉'],['Other','📦']]};
 const P=['#FCD535','#0ECB81','#5B9DFF','#F6465D','#B17CFF','#FF9F43','#2DD4BF','#F472B6','#A3E635','#848E9C'];
-const DEF=()=>({tx:[],acc:[{id:1,n:'Cash',i:'💵',o:0},{id:2,n:'Bank',i:'🏦',o:0},{id:3,n:'UPI',i:'📱',o:0}],bud:{},goals:[],cx:[],cur:'₹',th:'dark',pin:'',plan:{inc:0,fix:0,pct:20},sd:{},ud:[],rec:[],bio:false,nw:[],nwh:{},cc:[],wk:[],wu:10,dr:false,lang:'en',roll:false,pp:[],tgt:{},pause:{},rc:{},up:0,sp:{on:true,min:1000,rows:[{id:1,n:'Savings & goals',i:'🏦',pct:15},{id:2,n:'Emergency',i:'🚨',pct:10},{id:3,n:'Hospital',i:'🏥',pct:5},{id:4,n:'Travel',i:'✈️',pct:5},{id:5,n:'Family & gifts',i:'🎁',pct:10}]},spl:{},mv:[],fav:[],lastBk:'',bkSn:'',msDone:''});
+const DEF=()=>({tx:[],acc:[{id:1,n:'Cash',i:'💵',o:0},{id:2,n:'Bank',i:'🏦',o:0},{id:3,n:'UPI',i:'📱',o:0}],bud:{},goals:[],cx:[],cur:'₹',th:'dark',pin:'',plan:{inc:0,fix:0,pct:20},sd:{},ud:[],rec:[],bio:false,nw:[],nwh:{},cc:[],wk:[],wu:10,dr:false,lang:'en',roll:false,pp:[],tgt:{},pause:{},rc:{},up:0,sp:{on:true,min:1000,rows:[{id:1,n:'Savings & goals',i:'🏦',pct:15},{id:2,n:'Emergency',i:'🚨',pct:10},{id:3,n:'Hospital',i:'🏥',pct:5},{id:4,n:'Travel',i:'✈️',pct:5},{id:5,n:'Family & gifts',i:'🎁',pct:10}]},spl:{},mv:[],fav:[],lastBk:'',bkSn:'',msDone:'',hh:{}});
 let S;try{S=Object.assign(DEF(),JSON.parse(localStorage.getItem('w2')||'null')||{tx:JSON.parse(localStorage.getItem('tx')||'[]')})}catch(e){S=DEF()}
 const $=q=>document.querySelector(q),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const f=n=>(n<0?'-':'')+S.cur+Math.round(Math.abs(n)).toLocaleString('en-IN');
@@ -65,13 +65,12 @@ const mnav=()=>`<div class="mn"><button onclick="sm(-1)">‹</button><b>${mn(M)}
 function R0(){document.body.className=S.th=='light'?'light':'';$('#v').innerHTML={home:H,bk:BK,sp:SPG,rc:RC,pp:PP,pd:PD,nw:NW,cc:CC,ch:CH,ud:UD,yr:Yr,co:CO,tx:X,bud:B,rep:Rp,more:Mo}[tab]();document.querySelectorAll('nav button').forEach(b=>b.className=b.dataset.t==tab?'on':'')}
 function H(){const cm=CK(lt()),m=inM(cm),e=sum(ex(m)),i=sum(inc(m)),tot=S.acc.reduce((s,a)=>s+bal(a),0),tdy=sum(ex(S.tx.filter(t=>t.date==lt()))),rate=i>0?Math.round((i-e)/i*100):0,bu=S.bud._;
 return `<h1>👋 My Wallet</h1><div class="hero"><small>Total balance</small><div class="big">${f(tot)}</div><div class="hr"><div>⬇️ Income<b>${f(i)}</b></div><div>⬆️ Spent<b>${f(e)}</b></div><div>💎 Saved<b>${rate}%</b></div></div></div>
-${QT()}${QI()}${MSC()}${BKC()}${SP()}${AL()}${DS()}${CM()}<h2>Accounts</h2><div class="chips">${S.acc.map(a=>`<div class="chip">${a.i} ${esc(a.n)}<b>${f(bal(a))}</b></div>`).join('')}</div>
-<div class="row2" style="margin-top:12px"><div class="card"><small>Spent today</small><br><b style="font-size:20px">${f(tdy)}</b></div><div class="card"><small>${bu?'Budget left':'This month'}</small><br><b style="font-size:20px" class="${bu&&e>bu?'r':''}">${f(bu?bu-e:e)}</b></div></div>
+${QT()}${hv('qi')?QI():''}${BKC()}${AL()}${DS()}${hv('rc')?RCT():''}${hv('ms')?MSC():''}${hv('sp')?SP():''}${hv('cm')?CM():''}${hv('ac')?ACC():''}
+${hv('st')?`<div class="row2" style="margin-top:12px"><div class="card"><small>Spent today</small><br><b style="font-size:20px">${f(tdy)}</b></div><div class="card"><small>${bu?'Budget left':'This month'}</small><br><b style="font-size:20px" class="${bu&&e>bu?'r':''}">${f(bu?bu-e:e)}</b></div></div>`:''}
 ${bu&&e>bu*.8?`<div class="card" style="border-color:var(--r)">⚠️ You've used ${Math.round(e/bu*100)}% of your monthly budget</div>`:''}
-${WKC()}
-<h2>Top spending <a onclick="tab='rep';R()">Reports</a></h2><div class="card">${byCat(m).slice(0,4).map(([c,v],k)=>`<div class="li"><span class="ic">${ic(c)}</span><div>${esc(c)}<div class="bar"><i style="width:${v/e*100}%;background:${P[k]}"></i></div></div><b>${f(v)}</b></div>`).join('')||'<div class="empty">No spending yet this month</div>'}</div>
-${S.goals.length?`<h2>Goals <a onclick="tab='more';R()">All</a></h2><div class="card">${S.goals.slice(0,2).map(g=>`<div class="li"><span class="ic">🎯</span><div>${esc(g.n)}<div class="bar"><i style="width:${Math.min(100,(g.t?g.s/g.t*100:0))}%"></i></div></div><small>${f(g.s)}${g.t?'/'+f(g.t):''}</small></div>`).join('')}</div>`:''}
-<h2>Recent <a onclick="tab='tx';R()">See all</a></h2><div class="card">${S.tx.slice(0,5).map(row).join('')||'<div class="empty">Tap + to add your first entry</div>'}</div>`}
+${hv('wk')?WKC():''}
+${hv('ts')?`<h2>Top spending <a onclick="tab='rep';R()">Reports</a></h2><div class="card">${byCat(m).slice(0,4).map(([c,v],k)=>`<div class="li"><span class="ic">${ic(c)}</span><div>${esc(c)}<div class="bar"><i style="width:${v/e*100}%;background:${P[k]}"></i></div></div><b>${f(v)}</b></div>`).join('')||'<div class="empty">No spending yet this month</div>'}</div>`:''}
+${hv('gl')&&S.goals.length?`<h2>Goals <a onclick="tab='more';R()">All</a></h2><div class="card">${S.goals.slice(0,2).map(g=>`<div class="li"><span class="ic">🎯</span><div>${esc(g.n)}<div class="bar"><i style="width:${Math.min(100,(g.t?g.s/g.t*100:0))}%"></i></div></div><small>${f(g.s)}${g.t?'/'+f(g.t):''}</small></div>`).join('')}</div>`:''}`}
 function X(){return `<h1>History</h1>${mnav()}<input placeholder="🔍 Search category or note" value="${esc(q)}" oninput="q=this.value;$('#lst').innerHTML=XL()"><div class="chips">${[['all','All'],['e','Expenses'],['i','Income']].map(([k,n])=>`<div class="chip ${flt==k?'on':''}" onclick="flt='${k}';R()">${n}</div>`).join('')}</div>${tagChips()}<div class="card" id="lst" style="margin-top:12px">${XL()}</div>`}
 function XL(){const l=inM(M).filter(t=>(flt=='all'||t.type==flt)&&(!q||(t.cat+' '+t.note+' '+(t.pp?pn(t.pp):'')).toLowerCase().includes(q.toLowerCase())));if(!l.length)return '<div class="empty">No entries</div>';let d='',h='';l.forEach(t=>{if(t.date!=d){d=t.date;h+=`<small style="display:block;margin-top:8px">${d}</small>`}h+=row(t)});return h+`<div class="m" style="text-align:center;margin-top:10px;font-size:13px">Income ${f(sum(inc(l)))} · Spent ${f(sum(ex(l)))}</div>`}
 function B(){const m=inM(M),e=sum(ex(m)),bu=S.bud._?S.bud._+rl('_'):0,sp=Object.fromEntries(byCat(m));
@@ -90,6 +89,7 @@ function Mo(){return `<h1>More</h1><h2>Accounts <a onclick="accForm(0)">+ Add</a
 ${MX()}<h2>Settings</h2><div class="card"><div class="li" onclick="S.th=S.th=='dark'?'light':'dark';save()"><span class="ic">🎨</span><div>Theme<small>${S.th=='dark'?'Dark':'Light'} · tap to switch</small></div></div>
 <div class="li" onclick="curForm()"><span class="ic">💱</span><div>Currency<small>${S.cur}</small></div></div>
 <div class="li" onclick="catForm()"><span class="ic">🏷️</span><div>Add category</div></div>
+<div class="li" onclick="hvSheet()"><span class="ic">🏠</span><div>Customize Home<small>Show or hide cards</small></div></div>
 <div class="li" onclick="pinForm()"><span class="ic">🔒</span><div>App lock PIN<small>${S.pin?'On':'Off'}</small></div></div>
 <div class="li" onclick="exForm()"><span class="ic">📤</span><div>Export reports<small>Excel / report file</small></div></div><div class="li" onclick="bioT()"><span class="ic">👆</span><div>Fingerprint unlock<small>${S.bio?'On':'Off'}</small></div></div><div class="li" onclick="langForm()"><span class="ic">🌐</span><div>Language<small>${LN[S.lang||'en']}</small></div></div><div class="li" onclick="S.roll=!S.roll;save()"><span class="ic">♻️</span><div>Budget rollover<small>${S.roll?'On: unused budget carries to next month':'Off'}</small></div></div><div class="li" onclick="bkForm()"><span class="ic">💾</span><div>Backup / restore</div></div>
 <div class="li" onclick="if(confirm('Delete ALL data?')){S=DEF();save()}"><span class="ic">🗑️</span><div class="r">Reset everything</div></div></div>`}
@@ -289,6 +289,17 @@ days since last backup|दिन पहले आखिरी बैकअप �
 You have never made a backup|आपने अभी तक बैकअप नहीं लिया|તમે હજી સુધી બેકઅપ લીધો નથી
 Back up now|अभी बैकअप लें|હમણાં બેકઅપ લો
 Later|बाद में|પછી
+Customize Home|होम कस्टमाइज़ करें|હોમ કસ્ટમાઇઝ કરો
+Show or hide cards|कार्ड दिखाएँ या छुपाएँ|કાર્ડ બતાવો અથવા છુપાવો
+Choose what to show on Home. Alerts and reminders always show.|चुनें होम पर क्या दिखे। अलर्ट और रिमाइंडर हमेशा दिखेंगे।|હોમ પર શું બતાવવું તે પસંદ કરો. એલર્ટ અને રિમાઇન્ડર હંમેશા દેખાશે.
+Type-to-add box|टाइप करके जोड़ने का बॉक्स|ટાઇપ કરીને ઉમેરવાનું બોક્સ
+Recent entries|हाल की एंट्री|તાજેતરની એન્ટ્રી
+Last month summary|पिछले महीने का सारांश|ગયા મહિનાનો સારાંશ
+Money buckets card|मनी बकेट कार्ड|મની બકેટ કાર્ડ
+Money coach card|मनी कोच कार्ड|મની કોચ કાર્ડ
+Spent today and this month|आज और इस महीने का खर्च|આજનો અને આ મહિનાનો ખર્ચ
+On|चालू|ચાલુ
+Off|बंद|બંધ
 This week|इस हफ्ते|આ અઠવાડિયે
 less than last week|पिछले हफ्ते से कम|ગયા અઠવાડિયા કરતાં ઓછું
 more than last week|पिछले हफ्ते से ज़्यादा|ગયા અઠવાડિયા કરતાં વધુ
@@ -454,6 +465,14 @@ function WKC(){try{var cur=[],pv=0,tc=0,i;
  if(pv>0&&Math.round(Math.abs(tc-pv)/pv*100)>0){var p=Math.round(Math.abs(tc-pv)/pv*100);ch=' <small class="'+(tc<=pv?'g':'r')+'">'+(tc<=pv?'↓ ':'↑ ')+p+'% '+Lx(tc<=pv?'less than last week':'more than last week')+'</small>'}
  return '<div class="card" style="margin-top:12px" onclick="tab=\'rep\';R()"><small>'+Lx('This week')+'</small><br><b style="font-size:20px">'+f(tc)+'</b>'+ch+'<div style="display:flex;align-items:flex-end;gap:6px;height:76px;margin-top:10px">'+cur.map(function(c,k){var h=Math.max(3,Math.round(c.a/mx*56));return '<div style="flex:1;text-align:center"><div style="height:'+h+'px;background:'+(k==6?'var(--y)':'rgba(132,142,156,.45)')+';border-radius:6px"></div><small>'+L[c.w]+'</small></div>'}).join('')+'</div></div>'}catch(e){return ''}}
 /* ===== end upgrade 4 ===== */
+/* ===== v-upgrade 5: Customize Home ===== */
+function hv(k){return !(S.hh&&S.hh[k])}
+function RCT(){return '<h2>Recent <a onclick="tab=\'tx\';R()">See all</a></h2><div class="card">'+(S.tx.slice(0,5).map(row).join('')||'<div class="empty">Tap + to add your first entry</div>')+'</div>'}
+function ACC(){return '<h2>Accounts</h2><div class="chips">'+S.acc.map(function(a){return '<div class="chip">'+a.i+' '+esc(a.n)+'<b>'+f(bal(a))+'</b></div>'}).join('')+'</div>'}
+function hvSheet(){var L=[['qi','Type-to-add box'],['rc','Recent entries'],['ms','Last month summary'],['sp','Money buckets card'],['cm','Money coach card'],['ac','Accounts'],['st','Spent today and this month'],['wk','This week'],['ts','Top spending'],['gl','Goals']];
+ sheet('<h3>🏠 '+Lx('Customize Home')+'</h3><small>'+Lx('Choose what to show on Home. Alerts and reminders always show.')+'</small>'+L.map(function(r){var on=hv(r[0]);return '<div class="li" onclick="hvTog(\''+r[0]+'\')"><div>'+Lx(r[1])+'</div><b class="'+(on?'g':'')+'">'+Lx(on?'On':'Off')+'</b></div>'}).join(''))}
+function hvTog(k){S.hh=S.hh||{};S.hh[k]=hv(k)?1:0;save();hvSheet()}
+/* ===== end upgrade 5 ===== */
 const svi=(k,s)=>`<svg class="ico${s?' s':''}" viewBox="0 0 24 24">${IC[k]}</svg>`;
 function icons(){document.querySelectorAll('.ic,nav button span').forEach(e=>{if(e.firstElementChild)return;const k=EM[e.textContent.trim()];if(k)e.innerHTML=svi(k)});document.querySelectorAll('h1,h2,h3,.chip,.hr div,.pb').forEach(e=>{const n=e.firstChild;if(!n||n.nodeType!=3)return;const m=n.nodeValue.match(/^\s*(\S+)\s+([\s\S]*)$/),k=m&&EM[m[1]];if(k){const w=document.createElement('span');w.innerHTML=svi(k,1);n.nodeValue=m[2];e.insertBefore(w.firstChild,n)}})}
 const mvSp=()=>S.mv.reduce((s,m)=>s+(m.to=='sp'?m.a:0)-(m.from=='sp'?m.a:0),0);
