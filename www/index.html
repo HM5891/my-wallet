@@ -965,16 +965,21 @@ function tkPick(el){var fl=el.files&&el.files[0];if(!fl)return;var pm=$('#tkpm')
  im.onload=function(){try{var k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);PI=c.toDataURL('image/jpeg',.55);var pv=$('#pv');if(pv)pv.innerHTML='<img src="'+PI+'" style="width:100%;border-radius:12px;margin-top:6px">'}catch(e){}
   tkRead(im,!!$('#tke'));setTimeout(function(){URL.revokeObjectURL(u)},60000)};
  im.onerror=function(){URL.revokeObjectURL(u)};im.src=u;try{el.value=''}catch(e){}}
-function tkPrep(im){var k=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));var g=c.getContext('2d'),dark=false;
+function tkPrep(im){var k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));var g=c.getContext('2d'),dark=false;
  try{var s=document.createElement('canvas');s.width=s.height=24;var sg=s.getContext('2d');sg.drawImage(im,0,0,24,24);var d=sg.getImageData(0,0,24,24).data,sum=0;for(var i=0;i<d.length;i+=4)sum+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;dark=sum/(d.length/4)<110}catch(e){}
  g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);try{g.filter=(dark?'invert(1) ':'')+'grayscale(1) contrast(1.3)'}catch(e){}g.drawImage(im,0,0,c.width,c.height);return c}
 function tkLoadLib(){return new Promise(function(ok,no){if(window.Tesseract)return ok();var s=document.createElement('script');s.src='ocr/tesseract.min.js';s.onload=ok;s.onerror=function(){no(new Error('nolib'))};document.head.appendChild(s)})}
 function tkSimd(){try{return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]))}catch(e){return false}}
-function tkOcr(c){var u=function(p){return new URL(p,location.href).href};
- return tkLoadLib().then(function(){return Tesseract.createWorker('eng',1,{workerPath:u('ocr/worker.min.js'),corePath:u(tkSimd()?'ocr/core-simd.js':'ocr/core.js'),langPath:u('ocr'),gzip:true,cacheMethod:'none'})}).then(function(w){
-  var to=new Promise(function(_,no){setTimeout(function(){no(new Error('timeout'))},90000)});
-  var job=w.setParameters({preserve_interword_spaces:'1',user_defined_dpi:'300'}).then(function(){return w.recognize(c)}).then(function(r){return r.data.text});
-  return Promise.race([job,to]).then(function(x){try{w.terminate()}catch(e){}return x},function(e){try{w.terminate()}catch(_){}throw e})})}
+function tkOcr(c,say){say=say||function(){};var u=function(p){return new URL(p,location.href).href};
+ function once(blob){return new Promise(function(ok,no){var w=null,done=false,stage='start',last=Date.now(),tm,wd;
+  function fin(f,v){if(done)return;done=true;clearTimeout(tm);clearInterval(wd);try{w&&w.terminate()}catch(e){}f(v)}
+  tm=setTimeout(function(){fin(no,new Error('timeout at '+stage))},120000);
+  wd=setInterval(function(){if(stage=='start'&&Date.now()-last>25000)fin(no,new Error('nostart'))},1000);
+  tkLoadLib().then(function(){return Tesseract.createWorker('eng',1,{workerPath:u('ocr/worker.min.js'),corePath:u(tkSimd()?'ocr/core-simd.js':'ocr/core.js'),langPath:u('ocr'),gzip:true,cacheMethod:'none',workerBlobURL:blob,
+   logger:function(m){stage=(m&&m.status)||stage;last=Date.now();say(stage+(m&&m.progress>0&&m.progress<1?' '+Math.round(m.progress*100)+'%':''))},
+   errorHandler:function(e){fin(no,new Error('worker: '+String((e&&e.message)||e).slice(0,70)))}})}).then(function(x){w=x;if(done){try{w.terminate()}catch(e){}return}
+   return w.setParameters({preserve_interword_spaces:'1',user_defined_dpi:'300'}).then(function(){return w.recognize(c)}).then(function(r){fin(ok,r.data.text)})}).catch(function(e){fin(no,e)})})}
+ return once(true).catch(function(e){var m=(e&&e.message)||'';if(m=='nolib'||m.indexOf('timeout')==0)throw e;say('retry');return once(false)})}
 function tkSet(id,v,force){var e=$('#'+id);if(!e||v===''||v==null)return 0;if(!force&&e.value)return 0;e.value=v;return 1}
 function tkApply(r,isNew){var n=0,s=$('#tkk');
  if(r.k&&isNew&&s&&s.value!=r.k){s.value=r.k;tkSel(r.k);n++}
@@ -982,7 +987,7 @@ function tkApply(r,isNew){var n=0,s=$('#tkk');
  n+=tkSet('tkt',r.t);n+=tkSet('tkf',r.fr);if(two)n+=tkSet('tkto',r.to);
  n+=tkSet('tkd',r.dt,isNew);n+=tkSet('tkm',r.tm,isNew);n+=tkSet('tks',r.seat);n+=tkSet('tkp',r.pnr);n+=tkSet('tka',r.amt);if(window.csSync)csSync();return n}
 function tkRead(im,isNew){tkSay('⏳ '+Lx('Reading ticket… please wait'));
- tkOcr(tkPrep(im)).then(function(txt){if(!$('#tkf'))return;var n=tkApply(tkParse(txt),isNew);tkSay(n?'✨ '+Lx('Filled from photo — please check every box'):Lx('Could not find ticket details. Please type by hand.')+' ('+String(txt||'').replace(/\s/g,'').length+')')}).catch(function(e){var m=(e&&e.message)||String(e||'');tkSay(Lx('Ticket reader is not available. Please type by hand.')+' ['+(m=='nolib'?'files missing: ocr/tesseract.min.js':m).slice(0,90)+']')})}
+ tkOcr(tkPrep(im),function(t){var e=$('#tkst');if(e)e.textContent='⏳ '+Lx('Reading ticket… please wait')+' ['+t+']'}).then(function(txt){if(!$('#tkf'))return;var n=tkApply(tkParse(txt),isNew);tkSay(n?'✨ '+Lx('Filled from photo — please check every box'):Lx('Could not find ticket details. Please type by hand.')+' ('+String(txt||'').replace(/\s/g,'').length+')')}).catch(function(e){var m=(e&&e.message)||String(e||'');tkSay(Lx('Ticket reader is not available. Please type by hand.')+' ['+(m=='nolib'?'files missing: ocr/tesseract.min.js':m).slice(0,90)+']')})}
 
 /* ===== v-upgrade 9: themed dropdowns with line icons (all lists in the app) ===== */
 (function(){
