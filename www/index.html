@@ -970,12 +970,17 @@ function tkPrep(im){var k=Math.min(1,1600/Math.max(im.width,im.height)),c=docume
  g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);try{g.filter=(dark?'invert(1) ':'')+'grayscale(1) contrast(1.3)'}catch(e){}g.drawImage(im,0,0,c.width,c.height);return c}
 function tkLoadLib(){return new Promise(function(ok,no){if(window.Tesseract)return ok();var s=document.createElement('script');s.src='ocr/tesseract.min.js';s.onload=ok;s.onerror=function(){no(new Error('nolib'))};document.head.appendChild(s)})}
 function tkSimd(){try{return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]))}catch(e){return false}}
+var TKLB=null;
+function tkLang(){if(TKLB)return Promise.resolve(TKLB);var names=['ocr/eng.bin','ocr/eng.traineddata.gz'],st=[];
+ function t(k){if(k>=names.length)return Promise.reject(new Error('language file missing ('+st.join('/')+')'));
+  return fetch(new URL(names[k],location.href).href).then(function(r){st.push(r.status);if(!r.ok)return t(k+1);return r.arrayBuffer().then(function(b){if(b.byteLength<100000){st[st.length-1]='small';return t(k+1)}TKLB=URL.createObjectURL(new Blob([b],{type:'application/octet-stream'}));return TKLB})},function(){st.push('err');return t(k+1)})}
+ return t(0)}
 function tkOcr(c,say){say=say||function(){};var u=function(p){return new URL(p,location.href).href};
  function once(blob){return new Promise(function(ok,no){var w=null,done=false,stage='start',last=Date.now(),tm,wd;
   function fin(f,v){if(done)return;done=true;clearTimeout(tm);clearInterval(wd);try{w&&w.terminate()}catch(e){}f(v)}
   tm=setTimeout(function(){fin(no,new Error('timeout at '+stage))},120000);
   wd=setInterval(function(){if(stage=='start'&&Date.now()-last>25000)fin(no,new Error('nostart'))},1000);
-  tkLoadLib().then(function(){return Tesseract.createWorker('eng',1,{workerPath:u('ocr/worker.min.js'),corePath:u(tkSimd()?'ocr/core-simd.js':'ocr/core.js'),langPath:u('ocr'),gzip:true,cacheMethod:'none',workerBlobURL:blob,
+  tkLoadLib().then(function(){return tkLang()}).then(function(lp){lp=lp+'#';return Tesseract.createWorker('eng',1,{workerPath:u('ocr/worker.min.js'),corePath:u(tkSimd()?'ocr/core-simd.js':'ocr/core.js'),langPath:lp,gzip:true,cacheMethod:'none',workerBlobURL:blob,
    logger:function(m){stage=(m&&m.status)||stage;last=Date.now();say(stage+(m&&m.progress>0&&m.progress<1?' '+Math.round(m.progress*100)+'%':''))},
    errorHandler:function(e){fin(no,new Error('worker: '+String((e&&e.message)||e).slice(0,70)))}})}).then(function(x){w=x;if(done){try{w.terminate()}catch(e){}return}
    return w.setParameters({preserve_interword_spaces:'1',user_defined_dpi:'300'}).then(function(){return w.recognize(c)}).then(function(r){fin(ok,r.data.text)})}).catch(function(e){fin(no,e)})})}

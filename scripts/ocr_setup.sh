@@ -22,6 +22,6 @@ done
 L=$(find node_modules/@tesseract.js-data/eng -path '*4.0.0_best_int*' -name 'eng.traineddata.gz' | head -1)
 if [ -z "$L" ]; then L=$(find node_modules/@tesseract.js-data/eng -name 'eng.traineddata.gz' | head -1); fi
 [ -n "$L" ]
-cp "$L" www/ocr/eng.traineddata.gz
+cp "$L" www/ocr/eng.bin
 ls -lh www/ocr
 echo "ticket reader ready"
