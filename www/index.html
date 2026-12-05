@@ -1025,5 +1025,28 @@ function tkRead(im,isNew){tkSay('⏳ '+Lx('Reading ticket… please wait'));
  var q=0;new MutationObserver(function(){if(q)return;q=1;requestAnimationFrame(function(){q=0;enh();csSync()})}).observe(document.body,{childList:true,subtree:true});
  setInterval(function(){csSync()},500);enh()})();
 
+/* ---------- Ticket cards (v-card 1) ---------- */
+(function(){
+var st=document.createElement('style');
+st.textContent='.tkc{position:relative;background:var(--c1);border:1px solid var(--ln);border-top:4px solid var(--tk);border-radius:16px;margin:10px 0;overflow:hidden;padding:12px 14px}.tkh{display:flex;align-items:center;gap:8px}.tkt{flex:1;min-width:0;font-weight:700;font-size:15px;color:var(--t);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tkw{font-size:11px;color:var(--tk);border:1px solid var(--tk);border-radius:20px;padding:2px 8px;white-space:nowrap}.tkr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 10px}.tkr>div{min-width:0}.tkbig{display:block;font-size:26px;letter-spacing:1px;color:var(--t);line-height:1.15}.tkr small{display:block;color:var(--m);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tkar{flex:1;text-align:center;color:var(--tk);font-size:20px}.tkd{position:relative;border-top:2px dashed var(--ln);margin:6px -14px 10px}.tkd i{position:absolute;top:-9px;width:16px;height:16px;border-radius:50%;background:var(--bg)}.tkd i:first-child{left:-8px}.tkd i:last-child{right:-8px}.tkg{display:flex;flex-wrap:wrap;gap:8px 18px}.tkv small{display:block;color:var(--m);font-size:10px;text-transform:uppercase}.tkv b{font-size:14px;color:var(--t)}.tkm{margin-left:auto;align-self:flex-end;font-weight:700;color:var(--tk)}.tkbs{font-size:16px;letter-spacing:0;line-height:1.25;white-space:normal;word-break:break-word}.tkp{opacity:.6}';
+document.head.appendChild(st);
+[['Seat','सीट','સીટ'],['Gate','गेट','ગેટ'],['Coach','कोच','કોચ'],['Screen','स्क्रीन','સ્ક્રીન'],['Berth','बर्थ','બર્થ'],['PNR','PNR','PNR']].forEach(function(a){if(!LT[a[0]])LT[a[0]]=a});
+})();
+var TKCOL={flight:'#FCD535',train:'#0ECB81',bus:'#4C9AFF',movie:'#F6465D',event:'#B388FF'};
+function tkCode(s){var m=String(s||'').match(/\(([A-Za-z]{3,4})\)\s*$/);return m?m[1].toUpperCase():''}
+function tkCity(s){return String(s||'').replace(/\s*\([A-Za-z]{3,4}\)\s*$/,'')}
+function tkBig(s){var c=tkCode(s);if(c)return c;var w=tkCity(s);return w.length>11?w.slice(0,10)+'…':w}
+function tkCell(l,v){return v?'<div class="tkv"><small>'+esc(l)+'</small><b>'+esc(v)+'</b></div>':''}
+function tkRow(x){var k=TKK[x.k]||TKK.event,two=(x.k=='flight'||x.k=='bus'||x.k=='train'),col=TKCOL[x.k]||TKCOL.event,w=whenTxt(daysTo(x.dt)),past=x.dt<lt(),h,r='',c='';
+ h='<div class="tkh"><span class="ic">'+k[0]+'</span><div class="tkt">'+esc(x.t||Lx(k[1]))+'</div>'+(w?'<span class="tkw">'+esc(w)+'</span>':'')+'</div>';
+ if(two&&(x.fr||x.to)){var sd=function(v,al){var cd=tkCode(v);return '<div'+(al?' style="text-align:right"':'')+'>'+(cd?'<b class="tkbig">'+esc(cd)+'</b><small>'+esc(tkCity(v))+'</small>':'<b class="tkbig tkbs">'+esc(tkCity(v)||'—')+'</b>')+'</div>'};r='<div class="tkr">'+sd(x.fr,0)+'<div class="tkar">→</div>'+sd(x.to,1)+'</div>'}
+ else if(!two&&x.fr){r='<div class="tkr"><div><b class="tkbig" style="font-size:17px;letter-spacing:0;white-space:normal">'+esc(x.fr)+'</b></div></div>'}
+ c=tkCell(Lx('Date'),dFmt(x.dt))+tkCell(Lx('Time'),x.tm||'');
+ String(x.seat||'').split(/\s*·\s*/).filter(Boolean).forEach(function(p){var m=p.match(/^(Seat|Gate|Coach|Screen|Berth)\s+(.+)$/i);c+=m?tkCell(Lx(m[1].charAt(0).toUpperCase()+m[1].slice(1).toLowerCase()),m[2]):tkCell(Lx('Seat'),p)});
+ c+=tkCell(Lx('PNR'),x.pnr||'')+(x.amt?'<div class="tkm">'+f(x.amt)+'</div>':'');
+ return '<div class="tkc'+(past?' tkp':'')+'" style="--tk:'+col+'" onclick="tkForm('+x.id+')">'+h+r+'<div class="tkd"><i></i><i></i></div><div class="tkg">'+c+'</div></div>'}
+function TK(){var t=lt(),all=(S.tk||[]).slice(),up=all.filter(function(x){return x.dt>=t}).sort(tkCmp),pa=all.filter(function(x){return x.dt<t}).sort(function(a,b){return tkCmp(b,a)});
+ return '<h1>🎫 '+Lx('Tickets')+'</h1><button class="pb" onclick="tkForm(0)">+ '+Lx('Add ticket')+'</button><h2>'+Lx('Upcoming')+'</h2><div>'+(up.map(tkRow).join('')||'<div class="card"><div class="empty">'+Lx('No upcoming tickets')+'</div></div>')+'</div><h2>'+Lx('Past')+'</h2><div>'+(pa.map(tkRow).join('')||'<div class="card"><div class="empty">—</div></div>')+'</div>'+hkMeter()}
+
 hkInit();runRec();stepUp();R();lock();remind();bkInit();
 </script></body></html>
