@@ -20,6 +20,8 @@ jobs:
       - run: npm install
       - name: Fingerprint plugin (optional)
         run: npm install @aparajita/capacitor-biometric-auth@8.0.2 || echo "biometric skipped"
+      - name: Offline ticket reader (optional)
+        run: bash scripts/ocr_setup.sh || echo "ticket reader skipped"
       - run: npx cap add android
       - name: App icon and permissions
         run: |

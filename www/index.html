@@ -773,7 +773,7 @@ function TKC(){var t=lt(),n=(S.tk||[]).filter(function(x){return x.dt>=t&&daysTo
  return '<div class="card" style="margin-top:12px" onclick="tab=\'tk\';R()"><small>🎫 '+Lx('Next ticket')+'</small><br><b>'+k[0]+' '+esc(n.t||Lx(k[1]))+'</b><br><small>'+esc(((n.k=='movie'||n.k=='event')?(n.fr||''):((n.fr||'')+(n.to?' → '+n.to:''))))+' · '+dFmt(n.dt)+(n.tm?' '+n.tm:'')+' · '+whenTxt(daysTo(n.dt))+'</small></div>'}
 function tkSel(k){var two=(k=='flight'||k=='bus'||k=='train'),a=$('#tkto');if(a)a.style.display=two?'':'none';var f1=$('#tkf');if(f1)f1.placeholder=two?Lx('From'):Lx('Place / cinema')}
 function tkForm(id){var x=(S.tk||[]).find(function(y){return y.id==id})||{k:'flight',t:'',fr:'',to:'',dt:lt(),tm:'',seat:'',pnr:'',amt:'',note:'',rm:1};PI='';
- sheet('<h3>🎫 '+(id?Lx('Edit ticket'):Lx('New ticket'))+'</h3><select id="tkk" onchange="tkSel(this.value)">'+Object.keys(TKK).map(function(k){return '<option value="'+k+'"'+(k==x.k?' selected':'')+'>'+TKK[k][0]+' '+Lx(TKK[k][1])+'</option>'}).join('')+'</select><input id="tkt" placeholder="'+esc(Lx('Title (e.g. IndiGo 6E-123)'))+'" value="'+esc(x.t)+'"><input id="tkf" placeholder="'+esc(Lx('From'))+'" value="'+esc(x.fr)+'"><input id="tkto" placeholder="'+esc(Lx('To'))+'" value="'+esc(x.to)+'"><small>'+Lx('Date')+'</small><input id="tkd" type="date" value="'+x.dt+'"><small>'+Lx('Time')+'</small><input id="tkm" type="time" value="'+(x.tm||'')+'"><input id="tks" placeholder="'+esc(Lx('Seat / Coach / Gate'))+'" value="'+esc(x.seat)+'"><input id="tkp" placeholder="'+esc(Lx('PNR / Booking ID'))+'" value="'+esc(x.pnr)+'"><input id="tka" type="number" inputmode="decimal" placeholder="'+esc(Lx('Amount'))+'" value="'+(x.amt||'')+'"><input id="tkn" placeholder="'+esc(Lx('Note'))+'" value="'+esc(x.note)+'">'+photoBox(id?'tk'+id:'')+chk('tkr',Lx('Remind me (day before and 2 hours before)'),x.rm!==0)+(id?(x.ex?'<small>✓ '+Lx('Expense added')+'</small>':''):chk('tke',Lx('Also add as expense'),false))+'<button class="pb" onclick="tkS('+(id||0)+')">'+Lx('Save')+'</button>'+(id?'<button class="pb dg" onclick="tkDel('+id+')">'+Lx('Delete')+'</button>':''));tkSel(x.k)}
+ sheet('<h3>🎫 '+(id?Lx('Edit ticket'):Lx('New ticket'))+'</h3><select id="tkk" onchange="tkSel(this.value)">'+Object.keys(TKK).map(function(k){return '<option value="'+k+'"'+(k==x.k?' selected':'')+'>'+TKK[k][0]+' '+Lx(TKK[k][1])+'</option>'}).join('')+'</select><input id="tkt" placeholder="'+esc(Lx('Title (e.g. IndiGo 6E-123)'))+'" value="'+esc(x.t)+'"><input id="tkf" placeholder="'+esc(Lx('From'))+'" value="'+esc(x.fr)+'"><input id="tkto" placeholder="'+esc(Lx('To'))+'" value="'+esc(x.to)+'"><small>'+Lx('Date')+'</small><input id="tkd" type="date" value="'+x.dt+'"><small>'+Lx('Time')+'</small><input id="tkm" type="time" value="'+(x.tm||'')+'"><input id="tks" placeholder="'+esc(Lx('Seat / Coach / Gate'))+'" value="'+esc(x.seat)+'"><input id="tkp" placeholder="'+esc(Lx('PNR / Booking ID'))+'" value="'+esc(x.pnr)+'"><input id="tka" type="number" inputmode="decimal" placeholder="'+esc(Lx('Amount'))+'" value="'+(x.amt||'')+'"><input id="tkn" placeholder="'+esc(Lx('Note'))+'" value="'+esc(x.note)+'">'+tkPhotoBox(id?'tk'+id:'')+chk('tkr',Lx('Remind me (day before and 2 hours before)'),x.rm!==0)+(id?(x.ex?'<small>✓ '+Lx('Expense added')+'</small>':''):chk('tke',Lx('Also add as expense'),false))+'<button class="pb" onclick="tkS('+(id||0)+')">'+Lx('Save')+'</button>'+(id?'<button class="pb dg" onclick="tkDel('+id+')">'+Lx('Delete')+'</button>':''));tkSel(x.k)}
 function tkS(id){var old=(S.tk||[]).find(function(y){return y.id==id}),k=$('#tkk').value,two=(k=='flight'||k=='bus'||k=='train');if(!$('#tkd').value){$('#tkd').focus();return}
  var o={id:id||Date.now(),k:k,t:$('#tkt').value.trim(),fr:$('#tkf').value.trim(),to:two?$('#tkto').value.trim():'',dt:$('#tkd').value,tm:$('#tkm').value,seat:$('#tks').value.trim(),pnr:$('#tkp').value.trim(),amt:+$('#tka').value||0,note:$('#tkn').value.trim(),rm:$('#tkr').checked?1:0};
  if(old&&old.ex)o.ex=old.ex;
@@ -849,5 +849,134 @@ function qadd(o){fdTake(o);S.tx.push(o);S.tx.sort((x,y)=>y.date.localeCompare(x.
 function qsave(){const a=+QA;if(!(a>0))return;qadd({id:Date.now(),type:'e',a,cat:qc(),acc:+$('#qk').value,note:$('#qn2').value,date:lt(),pp:0,pf:'auto'})}
 function qfav(id){const x=S.fav.find(y=>y.id==id);qadd({id:Date.now(),type:'e',a:x.a,cat:x.c,acc:x.acc,note:x.n,date:lt(),pp:0,pf:'auto'})}
 function qfs(){const a=+QA;if(!(a>0))return;const c=qc();S.fav.push({id:Date.now(),n:$('#qn2').value.trim()||c,a,c,acc:+$('#qk').value});save();qa();toast('Favorite saved',1)}
+/* ===== v-upgrade 8: Ticket photo reader (Camera / Gallery + offline text reading) ===== */
+function tkLT(){[
+['Camera','कैमरा','કેમેરા'],
+['Photo Gallery','फोटो गैलरी','ફોટો ગેલેરી'],
+['Reading ticket… please wait','टिकट पढ़ रहा है… कृपया रुकें','ટિકિટ વાંચી રહ્યું છે… કૃપા કરીને રાહ જુઓ'],
+['Filled from photo — please check every box','फोटो से भरा गया — कृपया हर बॉक्स जाँचें','ફોટોમાંથી ભર્યું — કૃપા કરીને દરેક બોક્સ તપાસો'],
+['Could not find ticket details. Please type by hand.','टिकट की जानकारी नहीं मिली। कृपया हाथ से लिखें।','ટિકિટની માહિતી મળી નથી. કૃપા કરીને હાથથી લખો.'],
+['Ticket reader is not available. Please type by hand.','टिकट रीडर उपलब्ध नहीं है। कृपया हाथ से लिखें।','ટિકિટ રીડર ઉપલબ્ધ નથી. કૃપા કરીને હાથથી લખો.']
+].forEach(function(a){LT[a[0]]=a})}
+tkLT();
+var TKMN=['january','february','march','april','may','june','july','august','september','october','november','december'];
+var TKAP={DEL:'Delhi',BOM:'Mumbai',BLR:'Bengaluru',MAA:'Chennai',CCU:'Kolkata',HYD:'Hyderabad',AMD:'Ahmedabad',PNQ:'Pune',GOI:'Goa',COK:'Kochi',JAI:'Jaipur',LKO:'Lucknow',STV:'Surat',BDQ:'Vadodara',RAJ:'Rajkot',BHJ:'Bhuj',JGA:'Jamnagar',BHU:'Bhavnagar',PBD:'Porbandar',IXC:'Chandigarh',GAU:'Guwahati',PAT:'Patna',NAG:'Nagpur',IDR:'Indore',BBI:'Bhubaneswar',TRV:'Thiruvananthapuram',VNS:'Varanasi',SXR:'Srinagar',ATQ:'Amritsar',DXB:'Dubai'};
+function tkP2(n){return String(n).padStart(2,'0')}
+function tkYmd(y,m,d){y=+y;m=+m;d=+d;if(y<100)y+=2000;if(!(m>=1&&m<=12&&d>=1&&d<=31&&y>=2000&&y<=2100))return '';var dt=new Date(y,m-1,d);if(dt.getMonth()!=m-1)return '';return y+'-'+tkP2(m)+'-'+tkP2(d)}
+function tkMon(w){w=String(w).toLowerCase();if(w.length<3)return 0;for(var i=0;i<12;i++)if(TKMN[i].indexOf(w)==0)return i+1;return 0}
+function tkDates(t,today){var out=[],m,re,v,ty=+today.slice(0,4);
+ re=/\b(20\d\d)\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\b/g;while(m=re.exec(t)){v=tkYmd(m[1],m[2],m[3]);if(v)out.push({v:v,i:m.index,e:m.index+m[0].length})}
+ re=/\b(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4}|\d{2})\b/g;while(m=re.exec(t)){v=tkYmd(m[3],m[2],m[1]);if(v)out.push({v:v,i:m.index,e:m.index+m[0].length})}
+ re=/\b(\d{1,2})(?:st|nd|rd|th)?[\s\-\/,.]*([A-Za-z]{3,9})[\s\-\/,.']*(\d{4}|\d{2})?(?!\d)/g;
+ while(m=re.exec(t)){var mo=tkMon(m[2]);if(!mo)continue;var y=m[3];if(y&&y.length==2)y='20'+y;
+  if(!y){y=ty;v=tkYmd(y,mo,m[1]);if(v&&v<addD(today,-60)){v=tkYmd(y+1,mo,m[1])}}else v=tkYmd(y,mo,m[1]);
+  if(v)out.push({v:v,i:m.index,e:m.index+m[0].length})}
+ re=/\b([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b/g;
+ while(m=re.exec(t)){var mo2=tkMon(m[1]);if(!mo2)continue;v=tkYmd(m[3],mo2,m[2]);if(v)out.push({v:v,i:m.index,e:m.index+m[0].length})}
+ return out}
+function tkTimes(t){var out=[],m,re,h,mi;
+ re=/(?:^|[^\d])([01]?\d|2[0-3])\s*[:;]\s*([0-5]\d)(?::[0-5]\d)?\s*(AM|PM|am|pm|a\.m\.|p\.m\.)?(?!\d)/g;
+ while(m=re.exec(t)){h=+m[1];mi=m[2];var ap=m[3]&&m[3].toLowerCase()[0];if(ap){if(h>12||h<1)continue;if(ap=='p'&&h<12)h+=12;if(ap=='a'&&h==12)h=0}
+  var st=m.index+m[0].search(/\d/);out.push({v:tkP2(h)+':'+mi,i:st,e:m.index+m[0].length})}
+ re=/(?:^|[^\d])(1[0-2]|0?[1-9])\.([0-5]\d)\s*(AM|PM)\b/gi;
+ while(m=re.exec(t)){h=+m[1];var q=m[3].toLowerCase()=='pm';if(q&&h<12)h+=12;if(!q&&h==12)h=0;out.push({v:tkP2(h)+':'+m[2],i:m.index+m[0].search(/\d/),e:m.index+m[0].length})}
+ re=/(?:^|[^\d])(1[0-2]|0?[1-9])\s*(AM|PM)\b/gi;
+ while(m=re.exec(t)){h=+m[1];var p=m[2].toLowerCase()=='pm';if(p&&h<12)h+=12;if(!p&&h==12)h=0;out.push({v:tkP2(h)+':00',i:m.index+m[0].search(/\d/),e:m.index+m[0].length})}
+ re=/(?:^|[^\d])([01]\d|2[0-3])([0-5]\d)\s*(?:hrs|hours)\b/gi;
+ while(m=re.exec(t))out.push({v:m[1]+':'+m[2],i:m.index+m[0].search(/\d/),e:m.index+m[0].length});
+ return out}
+function tkClean(s){return String(s||'').replace(/[|_~=*]+/g,' ').replace(/\s+/g,' ').replace(/^[\s:.\-–—,]+|[\s:.\-–—,]+$/g,'').trim()}
+function tkPlace(s){s=String(s||'');var cut=s.search(/\s{2,}|\s(?:Date|Dep|Arr|Time|PNR|Train|Class|Quota|Distance|Fare|Journey|Departure|Arrival|Seat|Coach|Status)\b/i);if(cut>0)s=s.slice(0,cut);
+ var ap=s.match(/\(\s*([A-Z]{3})\s*\)/);s=tkClean(s.replace(/\(\s*[A-Z]{3}\s*\)/g,''));if(!s&&ap)s=ap[1];
+ if(/^[A-Z]{3}$/.test(s)&&TKAP[s])s=TKAP[s]+' ('+s+')';
+ if(s.length<2||s.length>40||/\d{3,}/.test(s))return '';return s}
+function tkParse(raw,today){today=today||lt();var t=String(raw||'').replace(/\r/g,'').replace(/[ \t]+/g,function(x){return x.length>=2?'  ':' '}),low=t.toLowerCase(),R={k:'',t:'',fr:'',to:'',dt:'',tm:'',seat:'',pnr:'',amt:''},m,i;
+ // kind
+ var sc={flight:0,bus:0,train:0,movie:0,event:0};
+ if(/boarding pass|airline|airways|indigo|spicejet|vistara|akasa|air india|\bflight\b|\bgate\b|\bterminal\b|\b6E[\s-]?\d{2,4}\b/i.test(t))sc.flight+=3;
+ if(/\birctc\b|railway|\btrain\b|\bcoach\b|\bberth\b|\bsleeper\b|\bexpress\b|\bexp\b|\bpnr\b.*\d{10}|\bclass\b.*\b(SL|3A|2A|1A|CC|2S|EC)\b/i.test(t))sc.train+=3;
+ if(/\bbus\b|redbus|abhibus|volvo|travels|roadways|\bst bus\b|seater|boarding point|dropping point/i.test(t))sc.bus+=3;
+ if(/bookmyshow|paytm movies|\bmovie\b|cinema|\bpvr\b|\binox\b|cinepolis|\bscreen\b|\baudi\b|multiplex/i.test(t))sc.movie+=3;
+ if(/\bevent\b|concert|admit|entry pass|\bshow\b.*\bticket|festival/i.test(t))sc.event+=2;
+ if(/\bberth\b|\bcoach\b/i.test(t))sc.train+=2;if(/\bgate\b|\bboarding pass\b/i.test(t))sc.flight+=2;if(/\bseater\b|boarding point/i.test(t))sc.bus+=2;
+ var best='',bs=0;['flight','train','bus','movie','event'].forEach(function(k){if(sc[k]>bs){bs=sc[k];best=k}});R.k=best;
+ // dates
+ var ds=tkDates(t,today),bd=null,bsc=-99;
+ ds.forEach(function(d){var c=low.slice(Math.max(0,d.i-45),d.i),s=0;if(/(journey|travel|depart|\bdep\b|\bdoj\b|\bshow\b|date of|boarding|event|check.?in|\bdate\b)/.test(c))s+=2;if(/(book|issued|print|transaction|payment|paid|invoice|order|generated|purchase|created)/.test(c))s-=3;if(/(arriv|\barr\b)/.test(c))s-=2;if(d.v>=today)s+=1;d.s=s;if(s>bsc||(s==bsc&&bd&&d.v<bd.v&&d.v>=today)){bsc=s;bd=d}});
+ if(bd&&bsc>=0)R.dt=bd.v;
+ // times
+ var ts=tkTimes(t),bt=null,tsc=-99;
+ ts.forEach(function(x){var c=low.slice(Math.max(0,x.i-40),x.i),s=0;if(/(depart|\bdep\b|boarding|\bshow\b|start|\btime\b|report)/.test(c))s+=2;if(/(arriv|\barr\b|reach|book|issued|print|generated|payment|transaction|\bend\b)/.test(c))s-=3;if(bd&&bsc>=0&&x.i>=bd.e&&x.i-bd.e<=16)s+=3;x.s=s;if(s>tsc){tsc=s;bt=x}});
+ if(bt&&tsc>=0)R.tm=bt.v;
+ // PNR / booking id
+ m=t.match(/PNR\s*(?:No\.?|Number|#)?\s*[:\-]?\s*([0-9OIl]{10})(?!\w)/i);
+ if(m)R.pnr=m[1].replace(/[Oo]/g,'0').replace(/[Il]/g,'1');
+ if(!R.pnr){m=t.match(/PNR\s*(?:No\.?|Number|#)?\s*[:\-]?\s*([A-Z0-9]{6})(?!\w)/);if(m)R.pnr=m[1]}
+ if(!R.pnr){var re2=/(?:Booking\s*(?:ID|Id|No\.?|Ref(?:erence)?|Number)|Reference\s*(?:No\.?|ID|Number)?|Ref\.?\s*(?:No\.?|ID)|Ticket\s*(?:No\.?|ID|Number)|Trans(?:action)?\s*(?:ID|No\.?)|\bTIN\b|Order\s*(?:ID|No\.?)|Confirmation\s*(?:No\.?|Code))\s*[:#\-]?\s*([A-Z0-9][A-Z0-9\-]{4,19})/gi;while(m=re2.exec(t)){if(/\d/.test(m[1])){R.pnr=m[1].toUpperCase();break}}}
+ // amount
+ var cands=[],re3=/(total|amount|fare|paid|payable|price|grand)\b[^\n\d]{0,30}?(?:\b[27]\s+(?=\d{1,3}(?:,\d{3})+|\d{3,}))?(\d[\d,]*(?:\.\d{1,2})?)/gi;
+ while(m=re3.exec(t)){var n=parseFloat(m[2].replace(/,/g,''));if(n>0&&n<1e6)cands.push({n:n,w:/total|grand|paid|payable/i.test(m[0])?3:1})}
+ var re4=/(?:₹|Rs\.?|INR)\s*(\d[\d,]*(?:\.\d{1,2})?)/gi;while(m=re4.exec(t)){var n2=parseFloat(m[1].replace(/,/g,''));if(n2>0&&n2<1e6)cands.push({n:n2,w:0})}
+ cands.sort(function(a,b){return b.w-a.w||b.n-a.n});if(cands.length)R.amt=String(cands[0].n);
+ // seat / coach / gate
+ var parts=[];
+ if(R.k=='train'){var cm=t.match(/(?:CNF|RAC|WL|GNWL|RLWL|PQWL)?\s*\/?\s*\b([A-Z]{1,2}\d{1,2})\s*\/\s*(\d{1,3})\b(?:\s*\/\s*([A-Z]{2,12}))?/);
+  if(cm&&/^(S|B|A|H|G|C|D|E|M|W)/.test(cm[1])){parts.push('Coach '+cm[1]);parts.push('Seat '+cm[2]+(cm[3]?' '+tkClean(cm[3]):''))}
+  else{var c1=t.match(/Coach\s*(?:No\.?)?\s*[:\-]?\s*([A-Z]{1,2}\d{0,2})\b/i),s1=t.match(/(?:Seat|Berth)\s*(?:No\.?)?\s*[:\-]?\s*(\d{1,3}(?:\s*[,\/]?\s*[A-Z]{2,5})?)/i);if(c1)parts.push('Coach '+c1[1].toUpperCase());if(s1)parts.push('Seat '+tkClean(s1[1]))}}
+ else if(R.k=='flight'){var s2=t.match(/Seat\s*[:\-]?\s*(\d{1,2}\s?[A-F])\b/i),g2=t.match(/Gate\s*[:\-]?\s*([A-Z]?\d{1,3}[A-Z]?)\b/i);if(s2)parts.push('Seat '+s2[1].replace(/\s/g,'').toUpperCase());if(g2)parts.push('Gate '+g2[1].toUpperCase())}
+ else if(R.k=='bus'){var s3=t.match(/Seats?(?:\s*No\.?)?\s*[:\-]?\s*([A-Z]?\d{1,2}[A-Z]?(?:\s*,\s*[A-Z]?\d{1,2}[A-Z]?){0,5})/i);if(s3)parts.push('Seat '+tkClean(s3[1]).toUpperCase())}
+ else{var s4=t.match(/Seats?\s*(?:No\.?)?\s*[:\-]?\s*([A-Z]{1,2}[\s\-]?\d{1,2}(?:\s*,\s*[A-Z]{1,2}[\s\-]?\d{1,2}){0,5})/i),a4=t.match(/(?:Screen|Audi(?:torium)?)\s*[:\-]?\s*(\d{1,2})\b/i);if(s4)parts.push('Seat '+tkClean(s4[1]).toUpperCase());if(a4)parts.push('Screen '+a4[1])}
+ R.seat=parts.join(' · ');
+ // places + title
+ var lines=t.split('\n').map(function(l){return l.trim()}).filter(Boolean);
+ if(R.k=='flight'||R.k=='bus'||R.k=='train'||!R.k){
+  var f=t.match(/(?:^|\n|\s)(?:From|Origin|Source|Departure\s*From)(?:\s*[:\-]\s*|\s{2,})([^\n]+)/i),to=t.match(/(?:^|\n|\s)(?:To|Destination|Reservation\s*Upto|Arrival\s*At|Going\s*To)(?:\s*[:\-]\s*|\s{2,})([^\n]+)/i);
+  if(f)R.fr=tkPlace(f[1]);if(to)R.to=tkPlace(to[1]);
+  if(!R.fr||!R.to){for(i=0;i<lines.length;i++){var L=lines[i];if(L.length>90)continue;
+    var a=L.match(/\b([A-Z]{3})\s*(?:→|->|➔|➝|>|\bto\b|–|—|-)\s*([A-Z]{3})\b/);
+    if(a&&(TKAP[a[1]]||TKAP[a[2]])){R.fr=R.fr||tkPlace(a[1]);R.to=R.to||tkPlace(a[2]);break}
+    var b=L.match(/^([A-Za-z][A-Za-z .()&'\/]{1,34}?)\s*(?:→|->|➔|➝|\bto\b|\bTo\b|–|—)\s*([A-Za-z][A-Za-z .()&'\/]{1,34})$/);
+    if(b&&!/(please|carry|valid|proof|ticket|journey|booking|refund|cancel|show|present|note|terms|id card|passenger)/i.test(L)&&b[1].split(' ').length<=4&&b[2].split(' ').length<=4){R.fr=R.fr||tkPlace(b[1]);R.to=R.to||tkPlace(b[2]);break}}}
+  if(!R.fr){var bp=t.match(/Boarding\s*(?:At|Station|Point)?\s*[:\-]\s*([^\n]+)/i);if(bp)R.fr=tkPlace(bp[1])}
+  if(!R.to){var dp=t.match(/Dropping\s*(?:Point)?\s*[:\-]\s*([^\n]+)/i);if(dp)R.to=tkPlace(dp[1])}
+  if(R.k=='flight'){var fm=t.match(/\b(6E|AI|UK|SG|QP|IX|G8|I5|S5|IX)[\s-]?(\d{2,4})\b/),an=t.match(/(IndiGo|Air India Express|Air India|SpiceJet|Vistara|Akasa Air|Alliance Air)/i);if(fm||an)R.t=((an?an[1]:'')+' '+(fm?fm[1]+'-'+fm[2]:'')).trim()}
+  else if(R.k=='train'){var tm=t.match(/\b(\d{5})\s*[\/\-]\s*([A-Za-z][A-Za-z .]{2,28}?)(?=\s{2,}|\n|$)/);if(tm)R.t=tm[1]+' '+tkClean(tm[2]);else{var tm2=t.match(/Train\s*(?:No\.?|Number)?\s*[:\-]?\s*(\d{5})/i);if(tm2)R.t='Train '+tm2[1]}}
+  else if(R.k=='bus'){for(i=0;i<lines.length;i++){if(/(travels|tours|transport|roadways|volvo|\bbus\b|travel)/i.test(lines[i])&&lines[i].length<=45&&!/(ticket|booking|boarding|dropping|seat)/i.test(lines[i])){R.t=tkClean(lines[i]);break}}}
+ }else{
+  for(i=0;i<lines.length;i++){if(/(pvr|inox|cinepolis|cinemas?|theatre|theater|multiplex|miraj|carnival|arena|stadium|auditorium|hall)/i.test(lines[i])&&lines[i].length<=70&&!/(screen\s*\d|audi\s*\d)\s*$/i.test(lines[i].replace(/.*(screen|audi)/i,''))){R.fr=tkClean(lines[i]);break}}
+  if(R.k=='movie'){var done=0;for(i=0;i<Math.min(lines.length,8)&&!done;i++){var sg=lines[i].split(/\s{2,}/);for(var j=0;j<sg.length;j++){var Ln=sg[j].trim();if(/^[A-Za-z0-9][A-Za-z0-9 :'&.\-!]{2,45}$/.test(Ln)&&!/(ticket|booking|bookmyshow|paytm|total|date|time|seat|screen|pnr|confirm|₹|rs\.?\s*\d|show|pvr|inox|cinema|theatre|amount|fare|your|e-?ticket|order|payment|qr|cancel|fee|charge|convenience|gst|tax)/i.test(Ln)&&(Ln.match(/[A-Za-z]/g)||[]).length>=4&&!/^\d/.test(Ln)){R.t=tkClean(Ln);done=1;break}}}}}
+ return R}
+function tkPhotoBox(key){var cur=key?imgOf(key):'';
+ return '<button class="pb gh" onclick="tkPM()">📷 '+(cur?Lx('Change photo'):Lx('Add photo'))+'</button>'
+ +'<div id="tkpm" class="row2" style="display:none"><label class="pb gh" style="text-align:center">📷 '+Lx('Camera')+'<input type="file" accept="image/*" capture="environment" style="display:none" onchange="tkPick(this)"></label><label class="pb gh" style="text-align:center">🖼️ '+Lx('Photo Gallery')+'<input type="file" accept="image/*" style="display:none" onchange="tkPick(this)"></label></div>'
+ +'<div id="tkst" style="margin:6px 0;font-size:13px;color:var(--m)"></div>'
+ +'<div id="pv">'+(cur?'<img src="'+cur+'" style="width:100%;border-radius:12px;margin-top:6px">':'')+'</div>'
+ +(cur?'<button class="pb gh" onclick="delI(\''+key+'\');$(\'#pv\').innerHTML=\'\';this.remove()">'+Lx('Remove photo')+'</button>':'')}
+function tkPM(){var p=$('#tkpm');if(p)p.style.display=p.style.display=='none'?'':'none'}
+function tkSay(m){var s=$('#tkst');if(s)s.textContent=m}
+function tkPick(el){var fl=el.files&&el.files[0];if(!fl)return;var pm=$('#tkpm');if(pm)pm.style.display='none';
+ var u=URL.createObjectURL(fl),im=new Image();
+ im.onload=function(){try{var k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);PI=c.toDataURL('image/jpeg',.55);var pv=$('#pv');if(pv)pv.innerHTML='<img src="'+PI+'" style="width:100%;border-radius:12px;margin-top:6px">'}catch(e){}
+  tkRead(im,!!$('#tke'));setTimeout(function(){URL.revokeObjectURL(u)},60000)};
+ im.onerror=function(){URL.revokeObjectURL(u)};im.src=u;try{el.value=''}catch(e){}}
+function tkPrep(im){var k=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));var g=c.getContext('2d'),dark=false;
+ try{var s=document.createElement('canvas');s.width=s.height=24;var sg=s.getContext('2d');sg.drawImage(im,0,0,24,24);var d=sg.getImageData(0,0,24,24).data,sum=0;for(var i=0;i<d.length;i+=4)sum+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;dark=sum/(d.length/4)<110}catch(e){}
+ g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);try{g.filter=(dark?'invert(1) ':'')+'grayscale(1) contrast(1.3)'}catch(e){}g.drawImage(im,0,0,c.width,c.height);return c}
+function tkLoadLib(){return new Promise(function(ok,no){if(window.Tesseract)return ok();var s=document.createElement('script');s.src='ocr/tesseract.min.js';s.onload=ok;s.onerror=function(){no(new Error('nolib'))};document.head.appendChild(s)})}
+function tkSimd(){try{return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]))}catch(e){return false}}
+function tkOcr(c){var u=function(p){return new URL(p,location.href).href};
+ return tkLoadLib().then(function(){return Tesseract.createWorker('eng',1,{workerPath:u('ocr/worker.min.js'),corePath:u(tkSimd()?'ocr/core-simd.js':'ocr/core.js'),langPath:u('ocr'),gzip:true,cacheMethod:'none'})}).then(function(w){
+  var to=new Promise(function(_,no){setTimeout(function(){no(new Error('timeout'))},90000)});
+  var job=w.setParameters({preserve_interword_spaces:'1',user_defined_dpi:'300'}).then(function(){return w.recognize(c)}).then(function(r){return r.data.text});
+  return Promise.race([job,to]).then(function(x){try{w.terminate()}catch(e){}return x},function(e){try{w.terminate()}catch(_){}throw e})})}
+function tkSet(id,v,force){var e=$('#'+id);if(!e||v===''||v==null)return 0;if(!force&&e.value)return 0;e.value=v;return 1}
+function tkApply(r,isNew){var n=0,s=$('#tkk');
+ if(r.k&&isNew&&s&&s.value!=r.k){s.value=r.k;tkSel(r.k);n++}
+ var two=s&&(s.value=='flight'||s.value=='bus'||s.value=='train');
+ n+=tkSet('tkt',r.t);n+=tkSet('tkf',r.fr);if(two)n+=tkSet('tkto',r.to);
+ n+=tkSet('tkd',r.dt,isNew);n+=tkSet('tkm',r.tm,isNew);n+=tkSet('tks',r.seat);n+=tkSet('tkp',r.pnr);n+=tkSet('tka',r.amt);return n}
+function tkRead(im,isNew){tkSay('⏳ '+Lx('Reading ticket… please wait'));
+ tkOcr(tkPrep(im)).then(function(txt){if(!$('#tkf'))return;var n=tkApply(tkParse(txt),isNew);tkSay(n?'✨ '+Lx('Filled from photo — please check every box'):Lx('Could not find ticket details. Please type by hand.'))}).catch(function(){tkSay(Lx('Ticket reader is not available. Please type by hand.'))})}
+
 hkInit();runRec();stepUp();R();lock();remind();bkInit();
 </script></body></html>
