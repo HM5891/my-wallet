@@ -1355,5 +1355,42 @@ function tkRead(im,isNew){tkSay('⏳ '+Lx('Reading ticket… please wait'));
   if(pr.k&&sel&&pr.k!=sel){var m=tkWrong(pr.k,sel);PI='';var pv=$('#pv');if(pv)pv.innerHTML='';tkSay('⛔ '+m,1);try{toast(m)}catch(e){}return}
   var n=tkApply(pr,isNew);tkSay(n?'✨ '+Lx('Filled from photo — please check every box')+(pr.err?' ['+pr.err+']':''):Lx('Could not find ticket details. Please type by hand.')+' ('+String(txt||'').replace(/\s/g,'').length+')',!n)}).catch(function(e){var m=(e&&e.message)||String(e||'');tkSay(Lx('Ticket reader is not available. Please type by hand.')+' ['+(m=='nolib'?'files missing: ocr/tesseract.min.js':m).slice(0,90)+']',1)})}
 
+
+/* ---------- Photo picker v2 (premium Add photo) ---------- */
+(function(){try{Object.assign(IC,{
+ tkcam:'<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H8l1.2-2h5.6L16 6h1.5A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle class="a" cx="12" cy="12.4" r="3.4"/>',
+ tkgal:'<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle class="a" cx="9" cy="9.6" r="1.7"/><path class="a" d="M4 17l4.8-4.6a1.6 1.6 0 0 1 2.2 0l2.5 2.4 1.7-1.6a1.6 1.6 0 0 1 2.2 0L20 15"/>',
+ tkchv:'<path d="M6 9l6 6 6-6"/>'})}catch(e){}
+ [['Take a new photo','नई फोटो खींचें','નવો ફોટો લો'],['Pick from your phone','फोन से चुनें','ફોનમાંથી પસંદ કરો']].forEach(function(a){if(!LT[a[0]])LT[a[0]]=a});
+ var st=document.createElement('style');st.textContent=
+ '.tkAdd{width:100%;display:flex;align-items:center;gap:12px;margin-top:8px;padding:10px 12px;border:1px solid var(--ln);border-radius:16px;background:var(--c2);color:var(--t);font-size:16px;font-weight:700;text-align:left}'
+ +'.tkAdd:active{transform:scale(.98)}'
+ +'.tkIc{flex:none;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(252,213,53,.13);color:var(--ac)}'
+ +'.tkIc .ico{width:22px;height:22px;margin:0}'
+ +'.tkAdd .tkTx{flex:1}'
+ +'.tkChev{flex:none;display:flex;color:var(--m);transition:transform .25s}'
+ +'.tkChev .ico{width:20px;height:20px;margin:0}'
+ +'.tkAdd.on{border-color:var(--ac)}.tkAdd.on .tkChev{transform:rotate(180deg);color:var(--ac)}'
+ +'#tkpm{display:none;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}'
+ +'#tkpm.on{display:grid;animation:tkPop .22s ease-out;margin-bottom:8px}'
+ +'@keyframes tkPop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}'
+ +'.tkTile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px 14px;border:1px solid var(--ln);border-radius:18px;background:var(--c2);color:var(--t);text-align:center;cursor:pointer}'
+ +'.tkTile:active{transform:scale(.97);border-color:var(--ac)}'
+ +'.tkTile .tkIc{width:52px;height:52px;border-radius:16px}'
+ +'.tkTile .tkIc .ico{width:28px;height:28px}'
+ +'.tkTile b{font-size:15px}.tkTile small{font-size:12px;color:var(--m);line-height:1.25}';
+ document.head.appendChild(st);
+})();
+function tkPhotoBox(key){var cur=key?imgOf(key):'';
+ return '<div id="tkpw"><button type="button" class="tkAdd" onclick="tkPM()"><span class="tkIc">'+svi('tkcam')+'</span><span class="tkTx">'+(cur?Lx('Change photo'):Lx('Add photo'))+'</span><span class="tkChev">'+svi('tkchv')+'</span></button>'
+ +'<div id="tkpm"><label class="tkTile"><span class="tkIc">'+svi('tkcam')+'</span><b>'+Lx('Camera')+'</b><small>'+Lx('Take a new photo')+'</small><input type="file" accept="image/*" capture="environment" style="display:none" onchange="tkPick(this)"></label><label class="tkTile"><span class="tkIc">'+svi('tkgal')+'</span><b>'+Lx('Photo Gallery')+'</b><small>'+Lx('Pick from your phone')+'</small><input type="file" accept="image/*" style="display:none" onchange="tkPick(this)"></label></div></div>'
+ +'<div id="tkmsg" style="margin:6px 0;font-size:13px;color:var(--m)"></div>'
+ +'<div id="pv">'+(cur?'<img src="'+cur+'" style="width:100%;border-radius:12px;margin-top:6px">':'')+'</div>'
+ +(cur?'<button class="pb gh" onclick="delI(\''+key+'\');$(\'#pv\').innerHTML=\'\';this.remove()">'+Lx('Remove photo')+'</button>':'')}
+function tkPMset(on){var p=$('#tkpm'),b=document.querySelector('.tkAdd');if(p)p.classList[on?'add':'remove']('on');if(b)b.classList[on?'add':'remove']('on')}
+function tkPM(){var p=$('#tkpm');tkPMset(!(p&&p.classList.contains('on')))}
+var tkPick0=tkPick;
+tkPick=function(el){tkPick0(el);tkPMset(0)};
+
 hkInit();runRec();stepUp();R();lock();remind();bkInit();
 </script></body></html>
