@@ -958,11 +958,11 @@ function tkParse0(raw,today){today=today||lt();var t=String(raw||'').replace(/\r
 function tkPhotoBox(key){var cur=key?imgOf(key):'';
  return '<button class="pb gh" onclick="tkPM()">📷 '+(cur?Lx('Change photo'):Lx('Add photo'))+'</button>'
  +'<div id="tkpm" class="row2" style="display:none"><label class="pb gh" style="text-align:center">📷 '+Lx('Camera')+'<input type="file" accept="image/*" capture="environment" style="display:none" onchange="tkPick(this)"></label><label class="pb gh" style="text-align:center">🖼️ '+Lx('Photo Gallery')+'<input type="file" accept="image/*" style="display:none" onchange="tkPick(this)"></label></div>'
- +'<div id="tkst" style="margin:6px 0;font-size:13px;color:var(--m)"></div>'
+ +'<div id="tkmsg" style="margin:6px 0;font-size:13px;color:var(--m)"></div>'
  +'<div id="pv">'+(cur?'<img src="'+cur+'" style="width:100%;border-radius:12px;margin-top:6px">':'')+'</div>'
  +(cur?'<button class="pb gh" onclick="delI(\''+key+'\');$(\'#pv\').innerHTML=\'\';this.remove()">'+Lx('Remove photo')+'</button>':'')}
 function tkPM(){var p=$('#tkpm');if(p)p.style.display=p.style.display=='none'?'':'none'}
-function tkSay(m){var s=$('#tkst');if(s){s.textContent=m;try{s.scrollIntoView({block:'center'})}catch(e){}}}
+function tkSay(m){var s=$('#tkmsg');if(s){s.textContent=m;try{s.scrollIntoView({block:'center'})}catch(e){}}}
 function tkPick(el){var fl=el.files&&el.files[0];if(!fl)return;var pm=$('#tkpm');if(pm)pm.style.display='none';
  var u=URL.createObjectURL(fl),im=new Image();
  im.onload=function(){try{var k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);PI=c.toDataURL('image/jpeg',.55);var pv=$('#pv');if(pv)pv.innerHTML='<img src="'+PI+'" style="width:100%;border-radius:12px;margin-top:6px">'}catch(e){}
@@ -995,7 +995,7 @@ function tkApply(r,isNew){var n=0,s=$('#tkk');
  n+=tkSet('tkt',r.t);n+=tkSet('tkf',r.fr);if(two)n+=tkSet('tkto',r.to);
  n+=tkSet('tkd',r.dt,isNew);n+=tkSet('tkm',r.tm,isNew);n+=tkSet('tks',r.seat);n+=tkSet('tkp',r.pnr);n+=tkSet('tka',r.amt);if(window.csSync)csSync();return n}
 function tkRead(im,isNew){tkSay('⏳ '+Lx('Reading ticket… please wait'));
- tkOcr(tkPrep(im),function(t){var e=$('#tkst');if(e)e.textContent='⏳ '+Lx('Reading ticket… please wait')+' ['+t+']'}).then(function(txt){if(!$('#tkf'))return;var pr=tkParse(txt),n=tkApply(pr,isNew);tkSay(n?'✨ '+Lx('Filled from photo — please check every box')+(pr.err?' ['+pr.err+']':''):Lx('Could not find ticket details. Please type by hand.')+' ('+String(txt||'').replace(/\s/g,'').length+')')}).catch(function(e){var m=(e&&e.message)||String(e||'');tkSay(Lx('Ticket reader is not available. Please type by hand.')+' ['+(m=='nolib'?'files missing: ocr/tesseract.min.js':m).slice(0,90)+']')})}
+ tkOcr(tkPrep(im),function(t){var e=$('#tkmsg');if(e)e.textContent='⏳ '+Lx('Reading ticket… please wait')+' ['+t+']'}).then(function(txt){if(!$('#tkf'))return;var pr=tkParse(txt),n=tkApply(pr,isNew);tkSay(n?'✨ '+Lx('Filled from photo — please check every box')+(pr.err?' ['+pr.err+']':''):Lx('Could not find ticket details. Please type by hand.')+' ('+String(txt||'').replace(/\s/g,'').length+')')}).catch(function(e){var m=(e&&e.message)||String(e||'');tkSay(Lx('Ticket reader is not available. Please type by hand.')+' ['+(m=='nolib'?'files missing: ocr/tesseract.min.js':m).slice(0,90)+']')})}
 
 /* ===== v-upgrade 9: themed dropdowns with line icons (all lists in the app) ===== */
 (function(){
@@ -1164,9 +1164,9 @@ function tkApply(r,isNew){var n=0,s=$('#tkk');
 var TKMAIN={flight:['tkt','tkf','tkto','tkd','tkm','tkps','tks','tkcl','tkp','tktn'],train:['tkt','tkf','tkto','tkd','tkm','tkcl','tkps','tks','tkst','tkp'],bus:['tkt','tkbn','tkf','tkto','tkd','tkm','tkbp','tkdp','tkps','tks','tkp'],movie:['tkt','tkf','tkto','tkd','tkm','tksc','tks','tkp'],event:['tkt','tkf','tkto','tkd','tkm']};
 var TKMORE={flight:['tkbt','tkar','tka','tkn'],train:['tkbt','tkar','tka','tkn'],bus:['tkbt','tkar','tkcl','tka','tkn'],movie:['tkbt','tkcl','tkps','tka','tkn'],event:['tkbt','tks','tkps','tkp','tka','tkn']};
 var TKAPP={tktn:['flight'],tkbn:['bus'],tkbp:['bus'],tkdp:['bus'],tkst:['train'],tksc:['movie']};
-var TKLB={tkt:{flight:'Flight (airline + number)',train:'Train (number & name)',bus:'Bus operator',movie:'Movie',event:'Event'},tkf:{flight:'From',train:'From',bus:'From',movie:'Cinema',event:'Venue'},tkto:{_:'To'},tkp:{flight:'PNR',train:'PNR',_:'Booking ID'},tkps:{_:'Passengers'},tks:{flight:'Seat · Gate',train:'Coach · Seat',event:'Seat · Gate',_:'Seat'},tkcl:{bus:'Bus type',movie:'Format / language',_:'Class'},tkar:{_:'Arrival time'},tka:{_:'Amount'},tkn:{_:'Note'},tktn:{_:'Ticket no.'},tkbn:{_:'Bus no.'},tkbp:{_:'Boarding point'},tkdp:{_:'Dropping point'},tkst:{_:'Status'},tksc:{_:'Screen'}};
+var TKLBL={tkt:{flight:'Flight (airline + number)',train:'Train (number & name)',bus:'Bus operator',movie:'Movie',event:'Event'},tkf:{flight:'From',train:'From',bus:'From',movie:'Cinema',event:'Venue'},tkto:{_:'To'},tkp:{flight:'PNR',train:'PNR',_:'Booking ID'},tkps:{_:'Passengers'},tks:{flight:'Seat · Gate',train:'Coach · Seat',event:'Seat · Gate',_:'Seat'},tkcl:{bus:'Bus type',movie:'Format / language',_:'Class'},tkar:{_:'Arrival time'},tka:{_:'Amount'},tkn:{_:'Note'},tktn:{_:'Ticket no.'},tkbn:{_:'Bus no.'},tkbp:{_:'Boarding point'},tkdp:{_:'Dropping point'},tkst:{_:'Status'},tksc:{_:'Screen'}};
 function tkLn(id,k){var e=document.getElementById(id);if(!e)return[];var o=[],l=null;if(id=='tkd'){var p=e.previousElementSibling;if(p&&p.tagName=='SMALL')l=p}else if(id=='tkm')l=document.getElementById('tkml');else if(id=='tkbt')l=document.getElementById('tkbl');
- else if(TKLB[id]){l=document.getElementById('tkL_'+id);if(!l){l=document.createElement('small');l.id='tkL_'+id;l.className='tkfl';e.parentNode.insertBefore(l,e)}var m=TKLB[id];l.textContent=Lx(m[k]||m._||'')}
+ else if(TKLBL[id]){l=document.getElementById('tkL_'+id);if(!l){l=document.createElement('small');l.id='tkL_'+id;l.className='tkfl';e.parentNode.insertBefore(l,e)}var m=TKLBL[id];l.textContent=Lx(m[k]||m._||'')}
  if(l)o.push(l);o.push(e);return o}
 function tkLay(k){var kk=TKMAIN[k]?k:'flight',t=document.getElementById('tkt');if(!t)return;var main=document.getElementById('tkmain'),mb,mo;
  if(!main){main=document.createElement('div');main.id='tkmain';mb=document.createElement('button');mb.id='tkmb';mb.type='button';mb.className='pb gh';mb.setAttribute('onclick','tkMT()');mo=document.createElement('div');mo.id='tkmore';mo.style.display='none';t.parentNode.insertBefore(main,t);main.parentNode.insertBefore(mb,main.nextSibling);mb.parentNode.insertBefore(mo,mb.nextSibling)}
@@ -1343,6 +1343,17 @@ function tkRow(x){var kd=x.k,k=TKK[kd]||TKK.event,two=(kd=='flight'||kd=='bus'||
  if(kd=='bus')c+=W('Boarding point',x.bp)+W('Dropping point',x.dp);
  if(kd=='flight'||kd=='train'||kd=='bus')c+=W('Passengers',x.ps);
  return '<div class="tkc'+(past?' tkp':'')+'" style="--tk:'+col+'" onclick="tkForm('+x.id+')">'+h+r+'<div class="tkd"><i></i><i></i></div><div class="tkg">'+c+'</div></div>'}
+
+
+/* ---------- Ticket type check (v-typecheck 1) ---------- */
+[['This looks like a','यह लगता है','આ લાગે છે']].forEach(function(a){if(!LT[a[0]])LT[a[0]]=a});
+function tkKn(k){return Lx((TKK[k]||TKK.event)[1])}
+function tkSay(m,bad){var s=$('#tkmsg');if(s){s.textContent=m;s.style.color=bad?'var(--r)':'var(--m)';try{s.scrollIntoView({block:'center'})}catch(e){}}}
+function tkWrong(pk,sk){var A=tkKn(sk),B=tkKn(pk);return L3('This looks like a '+B+' ticket, but '+A+' is selected. Choose '+B+' at the top, or upload a '+A+' ticket.','यह '+B+' टिकट लगता है, लेकिन '+A+' चुना है। ऊपर '+B+' चुनें या '+A+' टिकट डालें।','આ '+B+' ટિકિટ લાગે છે, પણ '+A+' પસંદ કરેલ છે. ઉપર '+B+' પસંદ કરો અથવા '+A+' ટિકિટ મૂકો.')}
+function tkRead(im,isNew){tkSay('⏳ '+Lx('Reading ticket… please wait'));
+ tkOcr(tkPrep(im),function(t){var e=$('#tkmsg');if(e)e.textContent='⏳ '+Lx('Reading ticket… please wait')+' ['+t+']'}).then(function(txt){if(!$('#tkf'))return;var pr=tkParse(txt),sel=($('#tkk')||{}).value;
+  if(pr.k&&sel&&pr.k!=sel){var m=tkWrong(pr.k,sel);PI='';var pv=$('#pv');if(pv)pv.innerHTML='';tkSay('⛔ '+m,1);try{toast(m)}catch(e){}return}
+  var n=tkApply(pr,isNew);tkSay(n?'✨ '+Lx('Filled from photo — please check every box')+(pr.err?' ['+pr.err+']':''):Lx('Could not find ticket details. Please type by hand.')+' ('+String(txt||'').replace(/\s/g,'').length+')',!n)}).catch(function(e){var m=(e&&e.message)||String(e||'');tkSay(Lx('Ticket reader is not available. Please type by hand.')+' ['+(m=='nolib'?'files missing: ocr/tesseract.min.js':m).slice(0,90)+']',1)})}
 
 hkInit();runRec();stepUp();R();lock();remind();bkInit();
 </script></body></html>
