@@ -65,7 +65,7 @@ const mnav=()=>`<div class="mn"><button onclick="sm(-1)">‹</button><b>${mn(M)}
 function R0(){document.body.className=S.th=='light'?'light':'';$('#v').innerHTML={home:H,bk:BK,sp:SPG,rc:RC,pp:PP,pd:PD,nw:NW,cc:CC,ch:CH,ud:UD,yr:Yr,co:CO,tx:X,bud:B,rep:Rp,more:Mo,tk:TK,hl:HL}[tab]();document.querySelectorAll('nav button').forEach(b=>b.className=b.dataset.t==tab?'on':'')}
 function H(){const cm=CK(lt()),m=inM(cm),e=sum(ex(m)),i=sum(inc(m)),tot=S.acc.reduce((s,a)=>s+bal(a),0),tdy=sum(ex(S.tx.filter(t=>t.date==lt()))),rate=i>0?Math.round((i-e)/i*100):0,bu=S.bud._;
 return `<h1>👋 My Wallet</h1><div class="hero"><small>Total balance</small><div class="big">${f(tot)}</div><div class="hr"><div>⬇️ Income<b>${f(i)}</b></div><div>⬆️ Spent<b>${f(e)}</b></div><div>💎 Saved<b>${rate}%</b></div></div></div>
-${QT()}${hv('qi')?QI():''}${BKC()}${AL()}${DS()}${hv('tk')?TKC():''}${hv('hl')?HLC():''}${hv('rc')?RCT():''}${hv('ms')?MSC():''}${hv('sp')?SP():''}${hv('cm')?CM():''}${hv('ac')?ACC():''}
+${QT()}${hv('qi')?QI():''}${BKC()}${AL()}${DS()}${hv('tk')?TKC():''}${hv('hl')?HLC():''}${hv('dc')?DCH():''}${hv('rc')?RCT():''}${hv('ms')?MSC():''}${hv('sp')?SP():''}${hv('cm')?CM():''}${hv('ac')?ACC():''}
 ${hv('st')?`<div class="row2" style="margin-top:12px"><div class="card"><small>Spent today</small><br><b style="font-size:20px">${f(tdy)}</b></div><div class="card"><small>${bu?'Budget left':'This month'}</small><br><b style="font-size:20px" class="${bu&&e>bu?'r':''}">${f(bu?bu-e:e)}</b></div></div>`:''}
 ${bu&&e>bu*.8?`<div class="card" style="border-color:var(--r)">⚠️ You've used ${Math.round(e/bu*100)}% of your monthly budget</div>`:''}
 ${hv('wk')?WKC():''}
@@ -94,7 +94,7 @@ ${MX()}<h2>Settings</h2><div class="card"><div class="li" onclick="S.th=S.th=='d
 <div class="li" onclick="tab='hl';R()"><span class="ic">🩺</span><div>Health<small>Visits, medicines, lab reports</small></div></div>
 <div class="li" onclick="pinForm()"><span class="ic">🔒</span><div>App lock PIN<small>${S.pin?'On':'Off'}</small></div></div>
 <div class="li" onclick="exForm()"><span class="ic">📤</span><div>Export reports<small>Excel / report file</small></div></div><div class="li" onclick="bioT()"><span class="ic">👆</span><div>Fingerprint unlock<small>${S.bio?'On':'Off'}</small></div></div><div class="li" onclick="langForm()"><span class="ic">🌐</span><div>Language<small>${LN[S.lang||'en']}</small></div></div><div class="li" onclick="S.roll=!S.roll;save()"><span class="ic">♻️</span><div>Budget rollover<small>${S.roll?'On: unused budget carries to next month':'Off'}</small></div></div><div class="li" onclick="bkForm()"><span class="ic">💾</span><div>Backup / restore</div></div>
-<div class="li" onclick="if(confirm('Delete ALL data?')){S=DEF();save()}"><span class="ic">🗑️</span><div class="r">Reset everything</div></div></div>`}
+<div class="li" onclick="if(confirm('Delete ALL data?')){S=DEF();imgReplace({});save()}"><span class="ic">🗑️</span><div class="r">Reset everything</div></div></div>`}
 function sT(ty,c){T=ty;if($('#fpf'))$('#fpf').style.display=ty=='e'?'':'none';$('#bE').className=ty=='e'?'on':'';$('#bI').className=ty=='i'?'on':'';$('#fc').innerHTML=cats(ty).map(([n,i])=>`<option value="${esc(n)}" ${n==c?'selected':''}>${i} ${esc(n)}</option>`).join('');tr()}
 function txForm(id){PI='';WK='';const t=S.tx.find(x=>x.id==id)||{type:'e',a:'',cat:'Food',note:'',date:lt(),acc:S.acc[0].id};
 sheet(`<h3>${id?'Edit entry':'New entry'}</h3><div class="tog"><button id="bE" onclick="sT('e')">Expense</button><button id="bI" onclick="sT('i')">Income</button></div><input id="fa" type="number" inputmode="decimal" placeholder="Amount" value="${t.a}"><select id="fc"></select><select id="fac">${S.acc.map(a=>`<option value="${a.id}" ${a.id==(t.acc||1)?'selected':''}>${a.i} ${esc(a.n)}</option>`).join('')}</select><select id="fpf"><option value="auto" ${!t.pf||t.pf=='auto'?'selected':''}>💡 Pay from: Auto (matching fund first)</option><option value="0" ${t.pf=='0'?'selected':''}>Pay from: Spend money only</option>${S.goals.map(g=>`<option value="${g.id}" ${t.pf==g.id?'selected':''}>Pay from: ${esc(g.n)} fund (${f(g.s)})</option>`).join('')}</select><select id="fp"><option value="0">👤 For: Myself / Family</option>${S.pp.map(p=>`<option value="${p.id}" ${p.id==t.pp?'selected':''}>${p.i} ${esc(p.n)}</option>`).join('')}</select><input id="fn" placeholder="Note (use #tags like #trip)" value="${esc(t.note)}"><input id="fd" type="date" value="${t.date}"><small>Receipt photo</small>${photoBtns('pickImg(this)')}<div id="pv">${imgOf(id)?'<img src="'+imgOf(id)+'" style="width:100%;border-radius:12px;margin-top:6px">':''}</div><button class="pb" onclick="stx(${id||0})">Save</button>${id?`<button class="pb gh" onclick="again(${id})">Add again (today)</button>`:''}${id?`<button class="pb dg" onclick="delTx(${id})">Delete</button>`:''}`);sT(t.type,t.cat)}
@@ -168,7 +168,8 @@ async function bioT(){if(S.bio){S.bio=false;save();return}if(!S.pin){alert('Set 
 function lock(){if(!S.pin)return;const d=document.createElement('div');d.className='lk';d.innerHTML='<div style="font-size:48px">🔒</div><b>My Wallet</b><input type="password" inputmode="numeric" maxlength="4" placeholder="PIN">'+(S.bio?'<button class="pb" style="width:220px" id="bb">👆 Use fingerprint</button>':'');document.body.appendChild(d);d.querySelector('input').oninput=e=>{if(e.target.value==S.pin)d.remove()};const bb=d.querySelector('#bb'),go=async()=>{try{await bioGo('Unlock My Wallet');d.remove()}catch(e){}};if(bb){bb.onclick=go;go()}}
 
 let PI='',NT='a';
-const getI=()=>{try{return JSON.parse(localStorage.getItem('w2i')||'{}')}catch(e){return{}}},imgOf=id=>id?getI()[id]:'',setI=(id,v)=>{try{const o=getI();o[id]=v;localStorage.setItem('w2i',JSON.stringify(o))}catch(e){alert('Receipt could not be saved (storage full)')}};
+var IMGC=(function(){try{return JSON.parse(localStorage.getItem('w2i')||'{}')||{}}catch(e){return{}}})();
+const getI=()=>IMGC,imgOf=id=>id?IMGC[id]:'',setI=(id,v)=>{IMGC[id]=v;if(!imgSave(id,v)){delete IMGC[id];alert('Receipt could not be saved (storage full)')}};
 function pickImg(el){const fl=el.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);PI=c.toDataURL('image/jpeg',.6);$('#pv').innerHTML='<img src="'+PI+'" style="width:100%;border-radius:12px;margin-top:6px">'};im.src=r.result};r.readAsDataURL(fl)}
 const dueIn=d=>{const n=new Date().getDate();return d>=n?d-n:d-n+30};
 function nwNet(){const A=S.nw.filter(x=>x.t=='a').reduce((s,x)=>s+x.v,0),L=S.nw.filter(x=>x.t=='l').reduce((s,x)=>s+x.v,0),ac=S.acc.reduce((s,a)=>s+bal(a),0),cc=S.cc.reduce((s,c)=>s+c.out,0);return{A,L,ac,cc,net:A+ac+ud2('lent')-L-cc-ud2('borrowed')}}
@@ -728,7 +729,7 @@ function WKC(){try{var cur=[],pv=0,tc=0,i;
 function hv(k){return !(S.hh&&S.hh[k])}
 function RCT(){return '<h2>Recent <a onclick="tab=\'tx\';R()">See all</a></h2><div class="card">'+(S.tx.slice(0,5).map(row).join('')||'<div class="empty">Tap + to add your first entry</div>')+'</div>'}
 function ACC(){return '<h2>Accounts</h2><div class="chips">'+S.acc.map(function(a){return '<div class="chip">'+a.i+' '+esc(a.n)+'<b>'+f(bal(a))+'</b></div>'}).join('')+'</div>'}
-function hvSheet(){var L=[['qi','Type-to-add box'],['rc','Recent entries'],['ms','Last month summary'],['sp','Money buckets card'],['cm','Money coach card'],['ac','Accounts'],['st','Spent today and this month'],['wk','This week'],['ts','Top spending'],['gl','Goals'],['tk','Next ticket card'],['hl','Health reminders card']];
+function hvSheet(){var L=[['qi','Type-to-add box'],['rc','Recent entries'],['ms','Last month summary'],['sp','Money buckets card'],['cm','Money coach card'],['ac','Accounts'],['st','Spent today and this month'],['wk','This week'],['ts','Top spending'],['gl','Goals'],['tk','Next ticket card'],['hl','Health reminders card'],['dc','Bills & papers due card']];
  sheet('<h3>🏠 '+Lx('Customize Home')+'</h3><small>'+Lx('Choose what to show on Home. Alerts and reminders always show.')+'</small>'+L.map(function(r){var on=hv(r[0]);return '<div class="li" onclick="hvTog(\''+r[0]+'\')"><div>'+Lx(r[1])+'</div><b class="'+(on?'g':'')+'">'+Lx(on?'On':'Off')+'</b></div>'}).join(''))}
 function hvTog(k){S.hh=S.hh||{};S.hh[k]=hv(k)?1:0;save();hvSheet()}
 /* ===== end upgrade 5 ===== */
@@ -1550,7 +1551,7 @@ function DC(){if(!S.dc)S.dc=[];var pls=[],seen={};S.dc.forEach(function(x){if(x.
  if(DCF=='id'&&S.pp.length)h+='<select onchange="DCPP=this.value;R()"><option value="all">'+Lx('Everyone')+'</option><option value="0"'+(DCPP=='0'?' selected':'')+'>'+Lx('Me')+'</option>'+S.pp.map(function(p){return '<option value="'+p.id+'"'+(DCPP==p.id?' selected':'')+'>'+esc(p.n)+'</option>'}).join('')+'</select>';
  return h+'<div id="dclist">'+dcList()+'</div>'+hkMeter()}
 /* ---- photos ---- */
-function dcSetImg(k,v){try{var o=getI();o[k]=v;localStorage.setItem('w2i',JSON.stringify(o));return true}catch(e){return false}}
+function dcSetImg(k,v){IMGC[k]=v;if(!imgSave(k,v)){delete IMGC[k];return false}return true}
 function dcPv(slot){var e=$('#dcpv_'+slot);if(!e)return;var v=DCP[slot];if(v===undefined)v=DCX?imgOf('dc'+DCX+slot):'';
  e.innerHTML=v?'<img src="'+v+'" style="width:100%;border-radius:12px;margin-top:6px"><button class="pb gh" onclick="dcRmPh(\''+slot+'\')">'+Lx('Remove photo')+'</button>':''}
 function dcRmPh(slot){DCP[slot]='';dcPv(slot)}
@@ -1662,7 +1663,7 @@ rsT=function(t){try{var o=JSON.parse(t);if(!o||typeof o!='object'||!Array.isArra
  if(o.hl&&(typeof o.hl!='object'||(o.hl.vs&&!Array.isArray(o.hl.vs))||(o.hl.lb&&!Array.isArray(o.hl.lb))))throw 0;
  if(o.acc&&!o.acc.length)delete o.acc;
  if(!confirm(Lx('Restore will REPLACE all data on this phone with this backup. Continue?')))return;
- S=Object.assign(DEF(),o);if(o._img&&typeof o._img=='object'){try{localStorage.setItem('w2i',JSON.stringify(o._img))}catch(e){}}delete S._img;cl();save();alert('Restored ✓')}catch(e){alert('Invalid backup')}};
+ S=Object.assign(DEF(),o);if(o._img&&typeof o._img=='object'&&!Array.isArray(o._img))imgReplace(o._img);delete S._img;cl();save();alert('Restored ✓')}catch(e){alert('Invalid backup')}};
 (function(){[
 ['Receipt photo','रसीद की फोटो','રસીદનો ફોટો'],
 ['Storage is full - your last change was NOT saved. Open More > Backup / restore > Share backup file, then delete old photos.','स्टोरेज भर गया है - आपका आखिरी बदलाव सेव नहीं हुआ। More > Backup / restore > Share backup file से बैकअप लें, फिर पुरानी फोटो हटाएँ।','સ્ટોરેજ ભરાઈ ગયું છે - તમારો છેલ્લો ફેરફાર સેવ થયો નથી. More > Backup / restore > Share backup file થી બેકઅપ લો, પછી જૂના ફોટા કાઢી નાખો.'],
@@ -1677,6 +1678,62 @@ rsT=function(t){try{var o=JSON.parse(t);if(!o||typeof o!='object'||!Array.isArra
 ['Add income & saving target to get a daily limit','रोज़ की सीमा पाने के लिए आय और बचत लक्ष्य जोड़ें','રોજની મર્યાદા માટે આવક અને બચત લક્ષ્ય ઉમેરો'],['Set up your plan to get guidance','सलाह पाने के लिए अपना प्लान सेट करें','સલાહ મેળવવા તમારો પ્લાન સેટ કરો'],['Tags','टैग','ટૅગ'],
 ['🔍 Search category or note','🔍 श्रेणी या नोट खोजें','🔍 શ્રેણી અથવા નોંધ શોધો'],['🟩 Income \u00a0 🟥 Spent','🟩 आमदनी \u00a0 🟥 खर्च','🟩 આવક \u00a0 🟥 ખર્ચ'],['🧭 Set up your money coach','🧭 अपना मनी कोच सेट करें','🧭 તમારો મની કોચ સેટ કરો'],['Emoji e.g. 🐶','इमोजी जैसे 🐶','ઇમોજી જેમ કે 🐶']
 ].forEach(function(a){if(!LT[a[0]])LT[a[0]]=a})})();
+
+/* ===== v-upgrade 12: big photo storage (IndexedDB), Documents lock, Home card ===== */
+var IMGDB=null,IMGREADY=false,IMGQ=Promise.resolve();
+function imgFallbackSave(){try{localStorage.setItem('w2i',JSON.stringify(IMGC));return true}catch(e){return false}}
+function imgSave(id,v){
+ if(!IMGDB)return imgFallbackSave();
+ IMGQ=IMGQ.then(function(){return new Promise(function(res){try{var t=IMGDB.transaction('i','readwrite'),st=t.objectStore('i');if(v==null)st.delete(id);else st.put(v,id);t.oncomplete=function(){res()};t.onerror=t.onabort=function(){imgFallbackSave();res()}}catch(e){imgFallbackSave();res()}})});
+ return true}
+function imgReplace(o){IMGC=o;if(!IMGDB){imgFallbackSave();return}
+ IMGQ=IMGQ.then(function(){return new Promise(function(res){try{var t=IMGDB.transaction('i','readwrite'),st=t.objectStore('i');st.clear();Object.keys(o).forEach(function(k){st.put(o[k],k)});t.oncomplete=function(){try{localStorage.removeItem('w2i')}catch(e){}res()};t.onerror=t.onabort=function(){imgFallbackSave();res()}}catch(e){imgFallbackSave();res()}})})}
+delI=function(k){try{delete IMGC[k];imgSave(k,null)}catch(e){}};
+function imgReady(){IMGREADY=true;try{var sh=document.getElementById('sh');if(!sh||sh.style.display!='flex')R()}catch(e){}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
+function imgInit(){
+ setTimeout(function(){IMGREADY=true},10000);
+ if(!window.indexedDB){IMGREADY=true;return}
+ var rq;try{rq=indexedDB.open('mywallet-img',1)}catch(e){IMGREADY=true;return}
+ rq.onupgradeneeded=function(){try{rq.result.createObjectStore('i')}catch(e){}};
+ rq.onerror=rq.onblocked=function(){IMGREADY=true};
+ rq.onsuccess=function(){var db=rq.result;
+  try{var cr=db.transaction('i','readonly').objectStore('i').openCursor();
+   cr.onsuccess=function(){var c=cr.result;
+    if(c){if(IMGC[c.key]===undefined)IMGC[c.key]=c.value;c.continue();return}
+    IMGDB=db;
+    try{var w=db.transaction('i','readwrite'),ws=w.objectStore('i');Object.keys(IMGC).forEach(function(k){ws.put(IMGC[k],k)});
+     w.oncomplete=function(){try{localStorage.removeItem('w2i')}catch(e){}imgReady()};
+     w.onerror=w.onabort=function(){IMGDB=null;imgFallbackSave();imgReady()}}catch(e){IMGDB=null;imgReady()}};
+   cr.onerror=function(){IMGREADY=true}}catch(e){IMGREADY=true}}}
+var _bkDataImg=bkData;bkData=function(){if(!IMGREADY){alert(Lx('Photos are still loading - please try again in a moment'));throw new Error('wait')}return _bkDataImg()};
+hkMeter=function(){var u=(localStorage.getItem('w2')||'').length,p=Math.round(u/5e6*100),im=0,k;for(k in IMGC)im+=(IMGC[k]||'').length;
+ return '<small style="display:block;margin-top:14px;color:'+(p>80?'var(--r,#F6465D)':'inherit')+'">📦 '+Lx('Storage used')+': '+(u/1e6).toFixed(1)+' MB / ~5 MB ('+p+'%) · '+Lx('Photos')+': '+(im/1e6).toFixed(1)+' MB'+(p>80?' — '+Lx('Storage almost full — back up and remove old photos'):'')+'</small>'};
+/* ---- Documents lock ---- */
+var DCUNL=0;
+function dcNeedGate(){return !!S.pin&&S.dcLock!==false&&Date.now()-DCUNL>300000}
+function dcGateX(){var g=document.getElementById('dcgate');if(g)g.remove()}
+function dcGate(){if(document.getElementById('dcgate'))return;var d=document.createElement('div');d.className='lk';d.id='dcgate';
+ d.innerHTML='<div>'+svi('dcfolder').replace('class="ico"','class="ico" style="width:56px;height:56px"')+'</div><b>'+Lx('Documents locked')+'</b><input type="password" inputmode="numeric" maxlength="4" placeholder="'+esc(Lx('Enter PIN to open'))+'">'+(S.bio?'<button class="pb" style="width:220px" id="dcbb">'+svi('dceye',1)+Lx('Use fingerprint')+'</button>':'')+'<button class="pb gh" style="width:220px" id="dcgx">'+Lx('Cancel')+'</button>';
+ document.body.appendChild(d);
+ var ok=function(){DCUNL=Date.now();d.remove();R()};
+ d.querySelector('input').oninput=function(e){if(e.target.value==S.pin)ok()};
+ d.querySelector('#dcgx').onclick=function(){d.remove();tab=ORIGIN||'more';R()};
+ var bb=d.querySelector('#dcbb'),go=async function(){try{await bioGo('Open Documents');ok()}catch(e){}};if(bb){bb.onclick=go;go()}}
+function dcLockT(){S.dcLock=(S.dcLock===false);save()}
+function dcLockRow(){return S.pin?'<div class="li" onclick="dcLockT()"><div>'+Lx('Ask for PIN to open Documents')+'</div><b class="'+(S.dcLock!==false?'g':'')+'">'+Lx(S.dcLock!==false?'On':'Off')+'</b></div>':'<small style="display:block;margin-top:14px">'+Lx('Set an app lock PIN first (More > App lock PIN)')+'</small>'}
+var _DCbase=DC;DC=function(){return _DCbase().replace('<div id="dclist">','<div id="dclist">')+'<div class="card" style="margin-top:14px">'+dcLockRow()+'</div>'};
+var _R0gate=R0;R0=function(){if(tab=='dc'&&dcNeedGate()){document.body.className=S.th=='light'?'light':'';$('#v').innerHTML='<h1>'+svi('dcfolder',1)+Lx('Documents')+'</h1><div class="card"><div class="empty">'+Lx('Documents locked')+'</div></div>';document.querySelectorAll('nav button').forEach(function(b){b.className=''});dcGate();return}_R0gate()};
+window.addEventListener('popstate',function(e){var g=document.getElementById('dcgate');if(g){g.remove();tab=ORIGIN||'more';R();bkArm();e.stopImmediatePropagation()}},true);
+/* ---- Home card: bills & papers due ---- */
+function DCH(){var a=(S.dc||[]).filter(function(x){var k=dcStat(x).k;return k=='over'||k=='soon'}).sort(function(x,y){return dcStat(x).d-dcStat(y).d});if(!a.length)return '';
+ return '<div class="card" style="margin-top:12px" onclick="tab=\'dc\';R()"><b>'+svi('dcfolder',1)+Lx('Bills & papers due')+'</b>'+a.slice(0,3).map(function(x){var s=dcStat(x);return '<br><small>'+esc(dcTitle(x))+(x.g=='bill'&&x.amt?' · '+f(x.amt):'')+' · <span style="color:'+s.c+'">'+esc(s.t)+'</span></small>'}).join('')+(a.length>3?'<br><small>+'+(a.length-3)+' '+L3('more','और','વધુ')+'</small>':'')+'</div>'}
+(function(){[
+['Documents locked','दस्तावेज़ लॉक हैं','દસ્તાવેજો લૉક છે'],['Enter PIN to open','खोलने के लिए PIN डालें','ખોલવા માટે PIN નાખો'],['Use fingerprint','फिंगरप्रिंट इस्तेमाल करें','ફિંગરપ્રિન્ટ વાપરો'],
+['Ask for PIN to open Documents','दस्तावेज़ खोलने के लिए PIN माँगें','દસ્તાવેજો ખોલવા માટે PIN માંગો'],['Set an app lock PIN first (More > App lock PIN)','पहले ऐप लॉक PIN सेट करें (More > App lock PIN)','પહેલા એપ લૉક PIN સેટ કરો (More > App lock PIN)'],
+['Bills & papers due','देय बिल और कागज़ात','બાકી બિલ અને કાગળો'],['Bills & papers due card','देय बिल / कागज़ात कार्ड','બાકી બિલ / કાગળ કાર્ડ'],['Photos','फोटो','ફોટા'],
+['Photos are still loading - please try again in a moment','फोटो अभी लोड हो रही हैं - थोड़ी देर बाद फिर कोशिश करें','ફોટા હજી લોડ થઈ રહ્યા છે - થોડીવાર પછી ફરી પ્રયાસ કરો'],['Cancel','रद्द करें','રદ કરો'],['On','चालू','ચાલુ'],['Off','बंद','બંધ']
+].forEach(function(a){if(!LT[a[0]])LT[a[0]]=a})})();
+imgInit();
 
 hkInit();runRec();stepUp();R();lock();remind();bkInit();
 </script></body></html>
