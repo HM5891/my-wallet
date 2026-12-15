@@ -1394,9 +1394,29 @@ tkPick=function(el){tkPick0(el);tkPMset(0)};
 
 /* ===== v-upgrade 10: Documents (IDs, papers, bills) ===== */
 var DCQ='',DCF='all',DCPL='all',DCPP='all',DCP={},DCX=0,DCPLS=[];
-var DCTY={
- id:[['aadhaar','Aadhaar card','dcid','Aadhaar number'],['pan','PAN card','dcpan','PAN number'],['dl','Driving license','dcdl','License number'],['passport','Passport','dcpass','Passport number'],['voter','Voter ID','dcid','Voter ID number'],['rc','Vehicle RC','dcrc','Vehicle number'],['insurance','Insurance','dcins','Policy number'],['ration','Ration card','dcid','Card number'],['other','Other paper','dcfile','Number']],
- bill:[['tax','Tax bill','dctax','Tax / property number'],['light','Light bill','dcbulb','Consumer number'],['water','Water bill','dcdrop','Connection number'],['gas','Gas bill','dcflame','Gas consumer number'],['rent','Rent','dckey','Agreement / reference number'],['net','Internet / Wi-Fi','dcwifi','Customer / account number'],['mob','Mobile bill','dcmob','Mobile number'],['prem','Insurance premium','dcins','Policy number'],['other','Other bill','dcfile','Number']]};
+var DCCAT={
+ id:[
+ ['c_id','Identity','dcid',[['aadhaar','Aadhaar card','dcid','Aadhaar number'],['pan','PAN card','dcpan','PAN number'],['voter','Voter ID','dcid','Voter ID number'],['passport','Passport','dcpass','Passport number'],['dl','Driving license','dcdl','License number'],['ration','Ration card','dcid','Card number'],['visa','Visa','dcglobe','Visa number'],['senior','Senior citizen card','dcid','Card number'],['o_idn','Other ID','dcid','Number',1]]],
+ ['c_gov','Government certificates','dccert',[['birth','Birth certificate','dccert','Certificate number'],['death','Death certificate','dccert','Certificate number'],['marriage','Marriage certificate','dccert','Certificate number'],['domicile','Domicile certificate','dccert','Certificate number'],['caste','Caste certificate','dccert','Certificate number'],['income','Income certificate','dccert','Certificate number'],['police','Police verification','dccert','Reference number'],['o_gov','Other government paper','dccert','Number',1]]],
+ ['c_edu','Education','dccap',[['m10','10th mark sheet (SSC)','dccap','Seat / roll number'],['m12','12th mark sheet (HSC)','dccap','Seat / roll number'],['deg','Degree mark sheet','dccap','Seat / roll number'],['degc','Degree certificate','dccap','Certificate number'],['dip','Diploma certificate','dccap','Certificate number'],['lc','School leaving certificate (LC)','dccap','Certificate number'],['adm','Admission / fee receipt','dcbook','Receipt number'],['ent','Entrance exam scorecard','dccap','Roll number'],['crs','Course / training certificate','dccap','Certificate number'],['o_edu','Other education paper','dccap','Number',1]]],
+ ['c_veh','Vehicle','dcrc',[['rc','Vehicle RC','dcrc','Vehicle number'],['puc','PUC certificate','dcrc','Vehicle number'],['vtax','Road tax receipt','dcrc','Receipt number'],['fit','Fitness / permit','dcrc','Certificate number'],['vinv','Vehicle purchase invoice','dcfile','Invoice number'],['o_veh','Other vehicle paper','dcrc','Number',1]]],
+ ['c_prop','Property','dchomei',[['deed','Sale deed','dccert','Document number'],['p712','7/12 & 8A land record','dcland','Survey number'],['pcard','Property card','dchomei','Property number'],['rentag','Rent agreement','dckey','Agreement number'],['soc','Society share certificate','dccert','Share certificate number'],['allot','Allotment / possession letter','dcfile','Reference number'],['o_prop','Other property paper','dchomei','Number',1]]],
+ ['c_fin','Finance & tax','dcbank',[['itr','Income tax return (ITR)','dctax','Acknowledgement number'],['f16','Form 16','dctax','Document number'],['bank','Bank passbook / statement','dcbank','Account number'],['loan','Loan agreement','dcbank','Loan account number'],['fd','Fixed deposit receipt','dcbank','FD number'],['inv','Mutual fund / demat statement','dcbank','Folio / demat number'],['o_fin','Other finance paper','dcbank','Number',1]]],
+ ['c_work','Work & business','dcbrief',[['offer','Offer / appointment letter','dcfile','Reference number'],['slip','Salary slip','dcfile','Employee ID'],['exp','Experience / relieving letter','dcfile','Reference number'],['empid','Employee ID card','dcid','Employee ID'],['gst','GST registration','dctax','GSTIN'],['udyam','Udyam (MSME) registration','dcbrief','Udyam number'],['shopact','Shop & establishment license','dcshopi','License number'],['fssai','FSSAI license','dcfile','License number'],['o_work','Other work paper','dcbrief','Number',1]]],
+ ['c_ins','Insurance','dcins',[['insurance','Insurance policy','dcins','Policy number'],['life','Life insurance policy','dcins','Policy number'],['health','Health insurance policy','dcheart','Policy number'],['vins','Vehicle insurance policy','dcins','Policy number'],['shopins','Home / shop insurance policy','dcins','Policy number'],['o_ins','Other insurance paper','dcins','Number',1]]],
+ ['c_med','Health','dcheart',[['ayush','Ayushman / health card','dcheart','Card number'],['vacc','Vaccination certificate','dcheart','Certificate number'],['disab','Disability certificate (UDID)','dcid','UDID number'],['medrep','Medical report / prescription','dcfile','Report number'],['o_med','Other health paper','dcheart','Number',1]]],
+ ['c_oth','Other papers','dcfile',[['other','Other paper','dcfile','Number',1]]]],
+ bill:[
+ ['b_util','Utilities','dcbulb',[['light','Light bill','dcbulb','Consumer number'],['water','Water bill','dcdrop','Connection number'],['gas','Gas bill','dcflame','Gas consumer number']]],
+ ['b_tax','Taxes','dctax',[['tax','Tax bill','dctax','Tax / property number'],['ptax','Property tax','dctax','Property number'],['proftax','Professional tax','dctax','Reference number'],['adv','Income tax / advance tax','dctax','Reference number'],['gstp','GST payment','dctax','GSTIN']]],
+ ['b_home','Home & loans','dckey',[['rent','Rent','dckey','Agreement / reference number'],['maint','Society maintenance','dchomei','Flat / member number'],['emi','Loan EMI','dcbank','Loan account number']]],
+ ['b_tel','Phone & TV','dcmob',[['mob','Mobile bill','dcmob','Mobile number'],['net','Internet / Wi-Fi','dcwifi','Customer / account number'],['dth','DTH / cable TV','dctv','Subscriber ID'],['land','Landline phone','dcmob','Telephone number']]],
+ ['b_ins','Insurance premiums','dcins',[['prem','Insurance premium','dcins','Policy number'],['lprem','Life insurance premium','dcins','Policy number'],['hprem','Health insurance premium','dcheart','Policy number'],['vprem','Vehicle insurance renewal','dcins','Policy number']]],
+ ['b_edu','Education & memberships','dcbook',[['fees','School / college fees','dcbook','Student / fee ID'],['tuit','Tuition / coaching fees','dcbook','Student / fee ID'],['subs','Subscription (OTT, apps)','dcsub','Account / reference number'],['gym','Gym / club membership','dcsub','Membership number']]],
+ ['b_veh','Vehicle costs','dcrc',[['vtaxb','Vehicle road tax','dcrc','Vehicle number'],['pucb','PUC renewal','dcrc','Vehicle number'],['fast','FASTag recharge','dcrc','FASTag ID'],['chal','Traffic challan (e-challan)','dcrc','Challan number']]],
+ ['b_oth','Other bills','dcfile',[['amc','Service / AMC contract','dcfile','Account / reference number'],['other','Other bill','dcfile','Number',1]]]]};
+var DCTY={id:[],bill:[]};['id','bill'].forEach(function(g){DCCAT[g].forEach(function(c){c[3].forEach(function(t){DCTY[g].push(t)})})});
+var DCC='all';
 var DCCY=[['m1','Monthly',1],['m2','Every 2 months',2],['m3','Every 3 months',3],['m6','Every 6 months',6],['y1','Yearly',12],['once','One time',0]];
 function dcIcons(){try{Object.assign(IC,{
  dcfolder:'<path d="M3.5 7.5A2 2 0 0 1 5.5 5.5H10l2 2.5h6.5a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path class="a" d="M3.5 11h17"/>',
@@ -1420,7 +1440,19 @@ function dcIcons(){try{Object.assign(IC,{
  dcshare:'<circle cx="6.5" cy="12" r="2"/><circle cx="17" cy="6.5" r="2"/><circle cx="17" cy="17.5" r="2"/><path class="a" d="M8.2 11l7.1-3.5M8.2 13l7.1 3.5"/>',
  dcx:'<path d="M6 6l12 12M18 6L6 18"/>',
  dcpen:'<path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 2.8 2.8L7.8 18.8z"/><path class="a" d="M14.5 6.5l3 3"/>',
- dceye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle class="a" cx="12" cy="12" r="2.8"/>'})}catch(e){}}
+ dceye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle class="a" cx="12" cy="12" r="2.8"/>',
+ dccert:'<rect x="4" y="4" width="16" height="12" rx="2"/><circle class="a" cx="12" cy="9.5" r="2.5"/><path d="M9.5 15.5V21l2.5-1.8 2.5 1.8v-5.5"/>',
+ dchomei:'<path d="M3.5 11.5L12 4l8.5 7.5"/><path d="M5.5 10v9.5h13V10"/><path class="a" d="M10 19.5v-5h4v5"/>',
+ dcbank:'<path d="M3.5 9.5L12 4l8.5 5.5z"/><path d="M6 11.5v6M10 11.5v6M14 11.5v6M18 11.5v6"/><path class="a" d="M3.5 20h17"/>',
+ dcbrief:'<rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5"/><path class="a" d="M3.5 13h17"/>',
+ dcheart:'<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/><path class="a" d="M8 12h2.2l1.2-2.2 1.6 4 1.1-1.8H16"/>',
+ dcglobe:'<circle cx="12" cy="12" r="8.5"/><path class="a" d="M3.5 12h17M12 3.5c-2.5 2.6-3.5 5.4-3.5 8.5s1 5.9 3.5 8.5c2.5-2.6 3.5-5.4 3.5-8.5s-1-5.9-3.5-8.5z"/>',
+ dctv:'<rect x="3.5" y="6.5" width="17" height="11" rx="2"/><path class="a" d="M9 3.5l3 3 3-3M9 20.5h6"/>',
+ dcsub:'<path d="M5 12a7 7 0 0 1 12-4.9L19 9"/><path class="a" d="M19 5v4h-4"/><path d="M19 12a7 7 0 0 1-12 4.9L5 15"/><path class="a" d="M5 19v-4h4"/>',
+ dcbook:'<path d="M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path class="a" d="M5 17a3 3 0 0 1 3-3h10M9 8h5"/>',
+ dcshopi:'<path d="M4 9.5L5.5 4.5h13L20 9.5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5.5 12.5V20h13v-7.5"/><path class="a" d="M10 20v-4.5h4V20"/>',
+ dcland:'<path d="M3.5 8l5-2 7 2 5-2v10l-5 2-7-2-5 2z"/><path class="a" d="M8.5 6v10M15.5 8v10"/>',
+ dccap:'<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4.2c1.4 1.3 3.2 2 5.5 2s4.1-.7 5.5-2v-4.2"/><path class="a" d="M21.5 9.5v5"/>'})}catch(e){}}
 dcIcons();
 var _hkInitDc=hkInit;hkInit=function(){_hkInitDc();dcIcons()};
 (function(){[
@@ -1440,10 +1472,30 @@ var _hkInitDc=hkInit;hkInit=function(){_hkInitDc();dcIcons()};
 ['Show','दिखाएँ','બતાવો'],['Hide','छिपाएँ','છુપાવો'],['Copy','कॉपी','કૉપિ'],['Copied','कॉपी हो गया','કૉપિ થયું'],['Share','शेयर','શેર'],['Close','बंद करें','બંધ કરો'],['Edit','बदलें','બદલો'],
 ['Due','देय','બાકી'],['Due today','आज देय','આજે બાકી'],['Due tomorrow','कल देय','આવતીકાલે બાકી'],['Expired','समाप्त','સમાપ્ત'],['Valid till','वैध है','માન્ય છે'],['Next due','अगली देय','આગામી બાકી'],
 ['Delete this document?','यह दस्तावेज़ हटाएँ?','આ દસ્તાવેજ કાઢી નાખવો?'],['Storage full — photo not saved. Back up and remove old photos','स्टोरेज भर गया — फोटो सेव नहीं हुई। बैकअप लेकर पुरानी फोटो हटाएँ','સ્ટોરેજ ભરાઈ ગયું — ફોટો સેવ થયો નથી. બેકઅપ લઈને જૂના ફોટા હટાવો'],
-['Share not available','शेयर उपलब्ध नहीं','શેર ઉપલબ્ધ નથી'],['Tap photo to zoom','ज़ूम के लिए फोटो दबाएँ','ઝૂમ માટે ફોટો દબાવો'],['Could not read this photo','यह फोटो पढ़ी नहीं जा सकी','આ ફોટો વાંચી શકાયો નથી'],['Type','प्रकार','પ્રકાર']
+['Share not available','शेयर उपलब्ध नहीं','શેર ઉપલબ્ધ નથી'],['Tap photo to zoom','ज़ूम के लिए फोटो दबाएँ','ઝૂમ માટે ફોટો દબાવો'],['Could not read this photo','यह फोटो पढ़ी नहीं जा सकी','આ ફોટો વાંચી શકાયો નથી'],['Type','प्रकार','પ્રકાર'],
+['Category','श्रेणी','શ્રેણી'],['All categories','सभी श्रेणियाँ','બધી શ્રેણીઓ'],
+['Identity','पहचान पत्र','ઓળખ પત્ર'],['Government certificates','सरकारी प्रमाणपत्र','સરકારી પ્રમાણપત્રો'],['Education','शिक्षा','શિક્ષણ'],['Vehicle','वाहन','વાહન'],['Property','संपत्ति','મિલકત'],['Finance & tax','वित्त और टैक्स','નાણાં અને ટેક્સ'],['Work & business','नौकरी और व्यापार','નોકરી અને વેપાર'],['Health','स्वास्थ्य','આરોગ્ય'],['Other papers','अन्य कागज़ात','અન્ય કાગળો'],
+['Utilities','बिजली, पानी, गैस','વીજળી, પાણી, ગેસ'],['Taxes','टैक्स','ટેક્સ'],['Home & loans','घर और लोन','ઘર અને લોન'],['Phone & TV','फोन और टीवी','ફોન અને ટીવી'],['Insurance premiums','बीमा प्रीमियम','વીમા પ્રીમિયમ'],['Education & memberships','शिक्षा और सदस्यता','શિક્ષણ અને સભ્યપદ'],['Vehicle costs','वाहन खर्च','વાહન ખર્ચ'],['Other bills','अन्य बिल','અન્ય બિલ'],
+['Visa','वीज़ा','વિઝા'],['Senior citizen card','वरिष्ठ नागरिक कार्ड','વરિષ્ઠ નાગરિક કાર્ડ'],['Other ID','अन्य पहचान पत्र','અન્ય ઓળખ પત્ર'],
+['Birth certificate','जन्म प्रमाणपत्र','જન્મ પ્રમાણપત્ર'],['Death certificate','मृत्यु प्रमाणपत्र','મરણ પ્રમાણપત્ર'],['Marriage certificate','विवाह प्रमाणपत्र','લગ્ન પ્રમાણપત્ર'],['Domicile certificate','अधिवास प्रमाणपत्र','ડોમિસાઇલ પ્રમાણપત્ર'],['Caste certificate','जाति प्रमाणपत्र','જાતિ પ્રમાણપત્ર'],['Income certificate','आय प्रमाणपत्र','આવકનો દાખલો'],['Police verification','पुलिस सत्यापन','પોલીસ વેરિફિકેશન'],['Other government paper','अन्य सरकारी कागज़','અન્ય સરકારી કાગળ'],
+['10th mark sheet (SSC)','10वीं मार्कशीट (SSC)','10મી માર્કશીટ (SSC)'],['12th mark sheet (HSC)','12वीं मार्कशीट (HSC)','12મી માર્કશીટ (HSC)'],['Diploma certificate','डिप्लोमा प्रमाणपत्र','ડિપ્લોમા પ્રમાણપત્ર'],['School leaving certificate (LC)','स्कूल छोड़ने का प्रमाणपत्र (LC)','શાળા છોડ્યાનું પ્રમાણપત્ર (LC)'],['Admission / fee receipt','एडमिशन / फीस रसीद','એડમિશન / ફી રસીદ'],['Entrance exam scorecard','प्रवेश परीक्षा स्कोरकार्ड','પ્રવેશ પરીક્ષા સ્કોરકાર્ડ'],['Course / training certificate','कोर्स / ट्रेनिंग प्रमाणपत्र','કોર્સ / ટ્રેનિંગ પ્રમાણપત્ર'],['Other education paper','अन्य शिक्षा कागज़','અન્ય શિક્ષણ કાગળ'],
+['PUC certificate','PUC प्रमाणपत्र','PUC પ્રમાણપત્ર'],['Road tax receipt','रोड टैक्स रसीद','રોડ ટેક્સ રસીદ'],['Fitness / permit','फिटनेस / परमिट','ફિટનેસ / પરમિટ'],['Vehicle purchase invoice','वाहन खरीद बिल','વાહન ખરીદી બિલ'],['Other vehicle paper','अन्य वाहन कागज़','અન્ય વાહન કાગળ'],
+['Sale deed','बिक्री दस्तावेज़ (सेल डीड)','વેચાણ દસ્તાવેજ (સેલ ડીડ)'],['7/12 & 8A land record','7/12 और 8A भूमि रिकॉर्ड','7/12 અને 8A જમીન રેકોર્ડ'],['Property card','प्रॉपर्टी कार्ड','પ્રોપર્ટી કાર્ડ'],['Rent agreement','किराया करार','ભાડા કરાર'],['Society share certificate','सोसायटी शेयर सर्टिफिकेट','સોસાયટી શેર સર્ટિફિકેટ'],['Allotment / possession letter','आवंटन / कब्ज़ा पत्र','ફાળવણી / કબજા પત્ર'],['Other property paper','अन्य संपत्ति कागज़','અન્ય મિલકત કાગળ'],
+['Income tax return (ITR)','आयकर रिटर्न (ITR)','ઇન્કમ ટેક્સ રિટર્ન (ITR)'],['Form 16','फॉर्म 16','ફોર્મ 16'],['Bank passbook / statement','बैंक पासबुक / स्टेटमेंट','બેંક પાસબુક / સ્ટેટમેન્ટ'],['Loan agreement','लोन एग्रीमेंट','લોન એગ્રીમેન્ટ'],['Fixed deposit receipt','फिक्स्ड डिपॉज़िट रसीद','ફિક્સ્ડ ડિપોઝિટ રસીદ'],['Mutual fund / demat statement','म्यूचुअल फंड / डीमैट स्टेटमेंट','મ્યુચ્યુઅલ ફંડ / ડીમેટ સ્ટેટમેન્ટ'],['Other finance paper','अन्य वित्त कागज़','અન્ય નાણાકીય કાગળ'],
+['Offer / appointment letter','ऑफर / नियुक्ति पत्र','ઓફર / નિમણૂક પત્ર'],['Salary slip','सैलरी स्लिप','સેલરી સ્લિપ'],['Experience / relieving letter','अनुभव / रिलीविंग पत्र','અનુભવ / રિલીવિંગ પત્ર'],['Employee ID card','कर्मचारी आईडी कार्ड','કર્મચારી આઈડી કાર્ડ'],['GST registration','GST रजिस्ट्रेशन','GST રજિસ્ટ્રેશન'],['Udyam (MSME) registration','उद्यम (MSME) रजिस्ट्रेशन','ઉદ્યમ (MSME) રજિસ્ટ્રેશન'],['Shop & establishment license','दुकान और प्रतिष्ठान लाइसेंस (गुमास्ता)','દુકાન અને સંસ્થા લાઇસન્સ (ગુમાસ્તા)'],['FSSAI license','FSSAI लाइसेंस','FSSAI લાઇસન્સ'],['Other work paper','अन्य कामकाज कागज़','અન્ય કામકાજ કાગળ'],
+['Insurance policy','बीमा पॉलिसी','વીમા પોલિસી'],['Life insurance policy','जीवन बीमा पॉलिसी','જીવન વીમા પોલિસી'],['Health insurance policy','स्वास्थ्य बीमा पॉलिसी','આરોગ્ય વીમા પોલિસી'],['Vehicle insurance policy','वाहन बीमा पॉलिसी','વાહન વીમા પોલિસી'],['Home / shop insurance policy','घर / दुकान बीमा पॉलिसी','ઘર / દુકાન વીમા પોલિસી'],['Other insurance paper','अन्य बीमा कागज़','અન્ય વીમા કાગળ'],
+['Ayushman / health card','आयुष्मान / हेल्थ कार्ड','આયુષ્માન / હેલ્થ કાર્ડ'],['Vaccination certificate','टीकाकरण प्रमाणपत्र','રસીકરણ પ્રમાણપત્ર'],['Disability certificate (UDID)','दिव्यांग प्रमाणपत्र (UDID)','દિવ્યાંગ પ્રમાણપત્ર (UDID)'],['Medical report / prescription','मेडिकल रिपोर्ट / पर्चा','મેડિકલ રિપોર્ટ / પ્રિસ્ક્રિપ્શન'],['Other health paper','अन्य स्वास्थ्य कागज़','અન્ય આરોગ્ય કાગળ'],
+['Property tax','प्रॉपर्टी टैक्स','પ્રોપર્ટી ટેક્સ'],['Professional tax','प्रोफेशनल टैक्स','પ્રોફેશનલ ટેક્સ'],['Income tax / advance tax','आयकर / अग्रिम कर','ઇન્કમ ટેક્સ / એડવાન્સ ટેક્સ'],['GST payment','GST भुगतान','GST ચુકવણી'],['Society maintenance','सोसायटी मेंटेनेंस','સોસાયટી મેઇન્ટેનન્સ'],['Loan EMI','लोन EMI','લોન EMI'],['DTH / cable TV','DTH / केबल टीवी','DTH / કેબલ ટીવી'],['Landline phone','लैंडलाइन फोन','લેન્ડલાઇન ફોન'],
+['Life insurance premium','जीवन बीमा प्रीमियम','જીવન વીમા પ્રીમિયમ'],['Health insurance premium','स्वास्थ्य बीमा प्रीमियम','આરોગ્ય વીમા પ્રીમિયમ'],['Vehicle insurance renewal','वाहन बीमा नवीनीकरण','વાહન વીમા રિન્યુઅલ'],['School / college fees','स्कूल / कॉलेज फीस','સ્કૂલ / કૉલેજ ફી'],['Tuition / coaching fees','ट्यूशन / कोचिंग फीस','ટ્યુશન / કોચિંગ ફી'],['Subscription (OTT, apps)','सब्सक्रिप्शन (OTT, ऐप)','સબ્સ્ક્રિપ્શન (OTT, એપ)'],['Gym / club membership','जिम / क्लब सदस्यता','જિમ / ક્લબ સભ્યપદ'],
+['Vehicle road tax','वाहन रोड टैक्स','વાહન રોડ ટેક્સ'],['PUC renewal','PUC नवीनीकरण','PUC રિન્યુઅલ'],['FASTag recharge','FASTag रिचार्ज','FASTag રિચાર્જ'],['Traffic challan (e-challan)','ट्रैफिक चालान (ई-चालान)','ટ્રાફિક ચલણ (ઈ-ચલણ)'],['Service / AMC contract','सर्विस / AMC अनुबंध','સર્વિસ / AMC કરાર'],
+['Degree mark sheet','डिग्री मार्कशीट','ડિગ્રી માર્કશીટ'],['Degree certificate','डिग्री सर्टिफिकेट','ડિગ્રી સર્ટિફિકેટ'],['Certificate number','सर्टिफिकेट नंबर','સર્ટિફિકેટ નંબર'],['Seat / roll number','सीट / रोल नंबर','સીટ / રોલ નંબર'],
+['Receipt number','रसीद नंबर','રસીદ નંબર'],['Document number','दस्तावेज़ नंबर','દસ્તાવેજ નંબર'],['Survey number','सर्वे नंबर','સર્વે નંબર'],['Property number','प्रॉपर्टी नंबर','પ્રોપર્ટી નંબર'],['Share certificate number','शेयर सर्टिफिकेट नंबर','શેર સર્ટિફિકેટ નંબર'],['Reference number','रेफ़रेंस नंबर','રેફરન્સ નંબર'],['Acknowledgement number','पावती नंबर','પહોંચ નંબર'],['Account number','खाता नंबर','ખાતા નંબર'],['Loan account number','लोन खाता नंबर','લોન ખાતા નંબર'],['FD number','FD नंबर','FD નંબર'],['Folio / demat number','फोलियो / डीमैट नंबर','ફોલિયો / ડીમેટ નંબર'],['Employee ID','कर्मचारी आईडी','કર્મચારી આઈડી'],['GSTIN','GSTIN','GSTIN'],['Udyam number','उद्यम नंबर','ઉદ્યમ નંબર'],['Visa number','वीज़ा नंबर','વિઝા નંબર'],['UDID number','UDID नंबर','UDID નંબર'],['Report number','रिपोर्ट नंबर','રિપોર્ટ નંબર'],['Invoice number','बिल / इनवॉइस नंबर','બિલ / ઇનવોઇસ નંબર'],['Agreement number','करार नंबर','કરાર નંબર'],['Roll number','रोल नंबर','રોલ નંબર'],['Flat / member number','फ्लैट / सदस्य नंबर','ફ્લેટ / સભ્ય નંબર'],['Membership number','सदस्यता नंबर','સભ્યપદ નંબર'],['Subscriber ID','सब्सक्राइबर आईडी','સબ્સ્ક્રાઇબર આઈડી'],['Telephone number','टेलीफोन नंबर','ટેલિફોન નંબર'],['FASTag ID','FASTag आईडी','FASTag આઈડી'],['Challan number','चालान नंबर','ચલણ નંબર'],['Student / fee ID','छात्र / फीस आईडी','વિદ્યાર્થી / ફી આઈડી'],['Account / reference number','खाता / रेफ़रेंस नंबर','ખાતા / રેફરન્સ નંબર']
+
 ].forEach(function(a){if(!LT[a[0]])LT[a[0]]=a});
 var st=document.createElement('style');st.textContent='#dcv{position:fixed;inset:0;background:#000;z-index:1000;display:flex;flex-direction:column}#dcv .dcb{display:flex;gap:10px;justify-content:flex-end;padding:calc(10px + env(safe-area-inset-top)) 12px 10px}#dcv .dcb button{display:flex;align-items:center;gap:6px;background:#2B3139;color:#EAECEF;border:0;border-radius:12px;padding:10px 14px;font-size:15px}#dcv .dcb .ico{width:18px;height:18px;margin:0}#dcv .dcw{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}#dcv img{display:block;width:100%;height:auto}#dcv small{display:block;text-align:center;color:#848E9C;padding:6px}.dcrow small.dcs{font-weight:600}';document.head.appendChild(st)})();
-function dcTy(g,k){var a=DCTY[g]||[];for(var i=0;i<a.length;i++)if(a[i][0]==k)return a[i];return a[a.length-1]||['other','Other','dcfile','Number']}
+function dcTy(g,k){var a=DCTY[g]||[];for(var i=0;i<a.length;i++)if(a[i][0]==k)return a[i];return g=='bill'?['other','Other bill','dcfile','Number',1]:['other','Other paper','dcfile','Number',1]}
+function dcCatOf(g,k){var a=DCCAT[g]||[];for(var i=0;i<a.length;i++)for(var j=0;j<a[i][3].length;j++)if(a[i][3][j][0]==k)return a[i];return a[a.length-1]}
+function dcNN(g,k){return !!dcTy(g,k)[4]}
 function dcCy(k){for(var i=0;i<DCCY.length;i++)if(DCCY[i][0]==k)return DCCY[i];return DCCY[0]}
 function dcTitle(x){return (x.nm&&x.nm.trim())||Lx(dcTy(x.g,x.ty)[1])}
 function dcPlName(x){var p=x.pl||'home';return p=='home'?L3('Home','घर','ઘર'):p=='office'?Lx('Office'):p=='shop'?Lx('Shop'):((x.pn||'').trim()||Lx('Other place'))}
@@ -1469,21 +1521,22 @@ function dcStat(x){var ac='var(--ac,#FCD535)',rd='var(--r,#F6465D)',gr='var(--g,
 function dcOk(x){if(DCF!='all'&&x.g!=DCF)return false;
  if(DCPL!='all'&&!(x.g=='bill'&&dcPlKey(x)==DCPL))return false;
  if(DCPP!='all'&&x.g=='id'&&(x.pp||0)!=+DCPP)return false;
- var q=DCQ.trim().toLowerCase();if(q){var t=dcTy(x.g,x.ty),s=[dcTitle(x),t[1],Lx(t[1]),x.no||'',x.note||'',x.g=='bill'?dcPlName(x):pnm(x.pp)].join(' ').toLowerCase();if(s.indexOf(q)<0)return false}
+ if(DCC!='all'&&dcCatOf(x.g,x.ty)[0]!=DCC)return false;
+ var q=DCQ.trim().toLowerCase();if(q){var t=dcTy(x.g,x.ty),ct=dcCatOf(x.g,x.ty),s=[dcTitle(x),t[1],Lx(t[1]),ct[1],Lx(ct[1]),x.no||'',x.note||'',x.g=='bill'?dcPlName(x):pnm(x.pp)].join(' ').toLowerCase();if(s.indexOf(q)<0)return false}
  return true}
 function dcRow(x){var t=dcTy(x.g,x.ty),s=dcStat(x),meta=[];
- if(x.g=='bill'){if(x.nm&&x.ty!='other')meta.push(Lx(t[1]));meta.push(dcPlName(x));meta.push(Lx(dcCy(x.cy)[1]))}
- else{if(S.pp.length||x.pp)meta.push(pnm(x.pp));if(x.no)meta.push(dcMask(x.no))}
+ if(x.g=='bill'){if(x.nm&&!dcNN('bill',x.ty))meta.push(Lx(t[1]));meta.push(dcPlName(x));meta.push(Lx(dcCy(x.cy)[1]))}
+ else{if(x.nm&&!dcNN('id',x.ty))meta.push(Lx(t[1]));if(S.pp.length||x.pp)meta.push(pnm(x.pp));if(x.no)meta.push(dcMask(x.no))}
  return '<div class="li dcrow" onclick="dcView('+x.id+')"><span class="ic">'+svi(t[2])+'</span><div>'+esc(dcTitle(x))+(meta.length?'<small>'+esc(meta.join(' · '))+'</small>':'')+(s.t?'<small class="dcs" style="color:'+s.c+'">'+esc(s.t)+'</small>':'')+'</div><b>'+(x.g=='bill'&&x.amt?f(x.amt):'')+'</b></div>'}
 function dcList(){var all=(S.dc||[]).filter(dcOk),att=all.filter(function(x){var k=dcStat(x).k;return k=='over'||k=='soon'}),rest=all.filter(function(x){return att.indexOf(x)<0}),
- byD=function(a,b){return dcStat(a).d-dcStat(b).d||dcTitle(a).localeCompare(dcTitle(b))};
- att.sort(byD);var bl=rest.filter(function(x){return x.g=='bill'}).sort(byD),id=rest.filter(function(x){return x.g=='id'}).sort(byD),h='';
+ byD=function(a,b){return dcStat(a).d-dcStat(b).d||dcTitle(a).localeCompare(dcTitle(b))},h='';
+ att.sort(byD);
  if(att.length)h+='<h2><span>'+svi('dcwarn',1)+Lx('Needs attention')+'</span></h2><div class="card">'+att.map(dcRow).join('')+'</div>';
- if(bl.length)h+='<h2><span>'+svi('receipt',1)+Lx('Bills')+'</span></h2><div class="card">'+bl.map(dcRow).join('')+'</div>';
- if(id.length)h+='<h2><span>'+svi('dcid',1)+Lx('IDs & papers')+'</span></h2><div class="card">'+id.map(dcRow).join('')+'</div>';
+ ['id','bill'].forEach(function(g){DCCAT[g].forEach(function(c){var rows=rest.filter(function(x){return x.g==g&&dcCatOf(g,x.ty)[0]==c[0]}).sort(byD);
+  if(rows.length)h+='<h2><span>'+svi(c[2],1)+Lx(c[1])+'</span></h2><div class="card">'+rows.map(dcRow).join('')+'</div>'})});
  if(!h)h='<div class="card"><div class="empty">'+((S.dc||[]).length?Lx('Nothing found'):Lx('No documents yet. Tap a button above to add your first one.'))+'</div></div>';
  return h}
-function dcSetF(v){DCF=v;DCPL='all';DCPP='all';R()}
+function dcSetF(v){DCF=v;DCPL='all';DCPP='all';DCC='all';R()}
 function dcSearch(v){DCQ=v;var e=$('#dclist');if(e){e.innerHTML=dcList();tr();icons()}}
 function DC(){if(!S.dc)S.dc=[];var pls=[],seen={};S.dc.forEach(function(x){if(x.g!='bill')return;var k=dcPlKey(x);if(!seen[k]){seen[k]=1;pls.push([k,dcPlName(x)])}});
  var ch=function(on,fn,t){return '<div class="chip'+(on?' on':'')+'" onclick="'+fn+'">'+esc(t)+'</div>'};
@@ -1491,6 +1544,9 @@ function DC(){if(!S.dc)S.dc=[];var pls=[],seen={};S.dc.forEach(function(x){if(x.
  var h='<h1>'+svi('dcfolder',1)+Lx('Documents')+'</h1><input id="dcq" placeholder="'+esc(Lx('Search documents'))+'" value="'+esc(DCQ)+'" oninput="dcSearch(this.value)"><div class="row2"><button class="pb" onclick="dcForm(\'id\',0)">'+svi('dcid',1)+Lx('Add ID / paper')+'</button><button class="pb" onclick="dcForm(\'bill\',0)">'+svi('receipt',1)+Lx('Add bill')+'</button></div>'
  +'<div class="chips" style="margin-top:14px">'+ch(DCF=='all',"dcSetF('all')",Lx('All'))+ch(DCF=='id',"dcSetF('id')",Lx('IDs & papers'))+ch(DCF=='bill',"dcSetF('bill')",Lx('Bills'))+'</div>';
  if(DCF!='id'&&pls.length>1)h+='<div class="chips" style="margin-top:8px">'+ch(DCPL=='all',"DCPL='all';R()",Lx('All places'))+pls.map(function(p,i){return ch(DCPL==p[0],"DCPL=DCPLS["+i+"];R()",p[1])}).join('')+'</div>';
+ var present=[];['id','bill'].forEach(function(g){if(DCF!='all'&&DCF!=g)return;DCCAT[g].forEach(function(c){if(S.dc.some(function(x){return x.g==g&&dcCatOf(g,x.ty)[0]==c[0]}))present.push(c)})});
+ if(DCC!='all'&&!present.some(function(c){return c[0]==DCC}))DCC='all';
+ if(present.length>1)h+='<select onchange="DCC=this.value;R()"><option value="all">'+Lx('All categories')+'</option>'+present.map(function(c){return '<option value="'+c[0]+'"'+(DCC==c[0]?' selected':'')+'>'+esc(Lx(c[1]))+'</option>'}).join('')+'</select>';
  if(DCF=='id'&&S.pp.length)h+='<select onchange="DCPP=this.value;R()"><option value="all">'+Lx('Everyone')+'</option><option value="0"'+(DCPP=='0'?' selected':'')+'>'+Lx('Me')+'</option>'+S.pp.map(function(p){return '<option value="'+p.id+'"'+(DCPP==p.id?' selected':'')+'>'+esc(p.n)+'</option>'}).join('')+'</select>';
  return h+'<div id="dclist">'+dcList()+'</div>'+hkMeter()}
 /* ---- photos ---- */
@@ -1512,13 +1568,14 @@ async function dcShareImg(key){try{var d=imgOf(key);if(!d)return;var n='document
 function dcLine(lab,val,extra){return '<div class="li"><div><small>'+lab+'</small>'+val+'</div>'+(extra||'')+'</div>'}
 function dcView(id){var x=(S.dc||[]).find(function(y){return y.id==id});if(!x)return;var t=dcTy(x.g,x.ty),s=dcStat(x),h='<h3>'+svi(t[2],1)+esc(dcTitle(x))+'</h3><div class="card">';
  if(x.g=='bill'){
-  if(x.nm&&x.ty!='other')h+=dcLine(Lx('Type'),esc(Lx(t[1])));
+  if(x.nm&&!dcNN('bill',x.ty))h+=dcLine(Lx('Type'),esc(Lx(t[1])));
   h+=dcLine(Lx('Place'),esc(dcPlName(x)))+dcLine(Lx('Bill cycle'),esc(Lx(dcCy(x.cy)[1])));
   h+=dcLine(Lx('Next due date'),(x.cy=='once'&&x.pd?'—':esc(dFmt(x.du))),s.t?'<b style="color:'+s.c+';font-size:13px;text-align:right">'+esc(s.t)+'</b>':'');
   if(x.amt)h+=dcLine(Lx('Usual amount'),f(x.amt));
   if(x.no)h+=dcLine(Lx(t[3]),esc(x.no),'<button class="pb gh" style="width:auto;margin:0;padding:8px 12px" onclick="dcCopy('+x.id+')">'+Lx('Copy')+'</button>');
   if(x.pd)h+=dcLine(Lx('Last paid'),esc(dFmt(x.pd)));
  }else{
+  if(x.nm&&!dcNN('id',x.ty))h+=dcLine(Lx('Type'),esc(Lx(t[1])));
   h+=dcLine(Lx('For'),esc(pnm(x.pp)));
   if(x.no)h+=dcLine(Lx(t[3]),'<span id="dcnum" data-on="0">'+esc(dcMask(x.no))+'</span>','<button id="dcrb" class="pb gh" style="width:auto;margin:0 6px 0 0;padding:8px 12px" onclick="dcRev('+x.id+')">'+Lx('Show')+'</button><button class="pb gh" style="width:auto;margin:0;padding:8px 12px" onclick="dcCopy('+x.id+')">'+Lx('Copy')+'</button>');
   if(x.ex)h+=dcLine(Lx('Expiry date (optional)').replace(/\s*\(.*\)/,''),esc(dFmt(x.ex)),s.t?'<b style="color:'+s.c+';font-size:13px;text-align:right">'+esc(s.t)+'</b>':'')}
@@ -1533,16 +1590,17 @@ function dcRev(id){var x=(S.dc||[]).find(function(y){return y.id==id}),e=$('#dcn
 function dcCopy(id){var x=(S.dc||[]).find(function(y){return y.id==id});if(!x||!x.no)return;try{navigator.clipboard.writeText(x.no).then(function(){toast(Lx('Copied'),1)},function(){toast(Lx('Share not available'))})}catch(e){toast(Lx('Share not available'))}}
 /* ---- add / edit form ---- */
 function dcOpts(a,cur){return a.map(function(o){return '<option value="'+o[0]+'"'+(o[0]==cur?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')}
-function dcTyCh(){var g=$('#dcg').value,t=dcTy(g,$('#dcty').value),l=$('#dcnl'),n=$('#dcnm');if(l)l.textContent=Lx(t[3]);if(n)n.placeholder=t[0]=='other'?Lx('Name (required)'):Lx('Name (optional)')}
+function dcTyCh(){var g=$('#dcg').value,t=dcTy(g,$('#dcty').value),l=$('#dcnl'),n=$('#dcnm');if(l)l.textContent=Lx(t[3]);if(n)n.placeholder=t[4]?Lx('Name (required)'):Lx('Name (optional)')}
+function dcCatCh(){var g=$('#dcg').value,c=DCCAT[g].find(function(z){return z[0]==$('#dccat').value})||DCCAT[g][0];$('#dcty').innerHTML=dcOpts(c[3].map(function(o){return [o[0],Lx(o[1])]}),'');dcTyCh()}
 function dcPlCh(){var p=$('#dcpl'),i=$('#dcpn');if(p&&i)i.style.display=p.value=='other'?'':'none'}
 function dcForm(g,id){var x=(S.dc||[]).find(function(y){return y.id==id});if(x)g=x.g;
  x=x||{g:g,ty:DCTY[g][0][0],nm:'',pp:0,no:'',ex:'',pl:'home',pn:'',cy:'m1',du:lt(),amt:'',note:'',rm:1};
  DCP={};DCX=id||0;var t=dcTy(g,x.ty),isB=g=='bill';
- var types=DCTY[g].map(function(o){return [o[0],Lx(o[1])]}),
+ var cat=dcCatOf(g,x.ty),cats=DCCAT[g].map(function(c){return [c[0],Lx(c[1])]}),types=cat[3].map(function(o){return [o[0],Lx(o[1])]}),
  pls=[['home',L3('Home','घर','ઘર')],['office',Lx('Office')],['shop',Lx('Shop')],['other',Lx('Other place')]],
  cys=DCCY.map(function(o){return [o[0],Lx(o[1])]});
- var h='<h3>'+svi(isB?'receipt':'dcid',1)+(id?Lx('Edit document'):Lx(isB?'Add bill':'Add ID / paper'))+'</h3><input type="hidden" id="dcg" value="'+g+'"><select id="dcty" onchange="dcTyCh()">'+dcOpts(types,x.ty)+'</select>'
- +'<input id="dcnm" placeholder="'+esc(x.ty=='other'?Lx('Name (required)'):Lx('Name (optional)'))+'" value="'+esc(x.nm||'')+'">';
+ var h='<h3>'+svi(isB?'receipt':'dcid',1)+(id?Lx('Edit document'):Lx(isB?'Add bill':'Add ID / paper'))+'</h3><input type="hidden" id="dcg" value="'+g+'"><small>'+Lx('Category')+'</small><select id="dccat" onchange="dcCatCh()">'+dcOpts(cats,cat[0])+'</select><small>'+Lx('Type')+'</small><select id="dcty" onchange="dcTyCh()">'+dcOpts(types,x.ty)+'</select>'
+ +'<input id="dcnm" placeholder="'+esc(t[4]?Lx('Name (required)'):Lx('Name (optional)'))+'" value="'+esc(x.nm||'')+'">';
  if(isB)h+='<small>'+Lx('Place')+'</small><select id="dcpl" onchange="dcPlCh()">'+dcOpts(pls,x.pl||'home')+'</select><input id="dcpn" placeholder="'+esc(Lx('Place name (e.g. Godown)'))+'" value="'+esc(x.pn||'')+'" style="display:'+((x.pl||'home')=='other'?'':'none')+'">'
   +'<small>'+Lx('Bill cycle')+'</small><select id="dccy">'+dcOpts(cys,x.cy||'m1')+'</select><small>'+Lx('Next due date')+'</small><input id="dcdu" type="date" value="'+(x.du||lt())+'"><small>'+Lx('Usual amount')+'</small><input id="dcam" type="number" inputmode="decimal" placeholder="'+esc(Lx('Usual amount'))+'" value="'+(x.amt||'')+'">';
  else h+='<small>'+Lx('For')+'</small>'+pSel('dcp',x.pp);
@@ -1553,7 +1611,7 @@ function dcForm(g,id){var x=(S.dc||[]).find(function(y){return y.id==id});if(x)g
  h+=chk('dcrm',Lx(isB?'Remind me 2 days before and on the due date':'Remind me 30 days before it expires'),x.rm!==0)+'<button class="pb" onclick="dcSave('+(id||0)+')">'+Lx('Save')+'</button>'+(id?'<button class="pb dg" onclick="dcDel('+id+')">'+Lx('Delete')+'</button>':'');
  sheet(h);dcPv('a');dcPv('b')}
 function dcSave(id){var g=$('#dcg').value,isB=g=='bill',old=(S.dc||[]).find(function(y){return y.id==id})||{},ty=$('#dcty').value,nm=$('#dcnm').value.trim();
- if(ty=='other'&&!nm){$('#dcnm').focus();return}
+ if(dcNN(g,ty)&&!nm){$('#dcnm').focus();return}
  var o={id:id||Date.now(),g:g,ty:ty,nm:nm,no:$('#dcno').value.trim(),note:$('#dcnt').value.trim(),rm:$('#dcrm').checked?1:0};
  if(isB){var du=$('#dcdu').value;if(!du){$('#dcdu').focus();return}
   o.pl=$('#dcpl').value;o.pn=o.pl=='other'?$('#dcpn').value.trim():'';o.cy=$('#dccy').value;o.du=du;o.amt=+$('#dcam').value||0;
